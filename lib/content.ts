@@ -44,6 +44,7 @@ export const bio = {
     "My experience spans frontline IT support at Thika Water and Sewerage Company, document management at Oxygène Marketing Communications, and years of academic writing — producing high-quality, original content across diverse subjects. I'm currently completing my Bachelor's in Information Technology.",
     "I'm driven by a commitment to reliability, continuous learning, and using technology to solve real problems. I'm seeking to leverage my skills in a role where I can contribute to meaningful work — ideally within organizations that make a difference.",
   ].join('\n\n'),
+};
 
 // ── Skills ──
 export const skills: Skill[] = [

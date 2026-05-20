@@ -73,7 +73,7 @@ export default function Hero() {
     fpsLimit: 60,
     particles: {
       number: {
-        value: typeof window !== 'undefined' && window.innerWidth < 768 ? 30 : 60,
+        value: 60,
         density: { enable: true, width: 1920 },
       },
       color: { value: '#10b981' },
@@ -95,8 +95,7 @@ export default function Hero() {
         value: { min: 1, max: 3 },
       },
       opacity: {
-        value: 0.3,
-        random: true,
+        value: { min: 0.1, max: 0.5 },
       },
     },
     interactivity: {
