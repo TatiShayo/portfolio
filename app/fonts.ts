@@ -6,6 +6,6 @@ export const inter = Inter({
   display: 'swap',
 });
 
-// Space Grotesk may fail to fetch in some environments (WSL),
-// so Inter does double duty for both body and headings.
+// Inter serves as both body and heading font for consistency.
+// The --font-heading CSS variable maps to Inter via the theme config.
 export const spaceGrotesk = inter;

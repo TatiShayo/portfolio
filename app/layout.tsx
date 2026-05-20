@@ -8,13 +8,13 @@ export const metadata: Metadata = {
   description:
     'Portfolio of Tati Baraka Shayo — IT support specialist, academic writer, and aspiring IT Officer based in Nairobi, Kenya.',
   icons: { icon: '/favicon.svg' },
-  metadataBase: new URL('https://tatibaraka.vercel.app'),
+  metadataBase: new URL('https://portfolio-seven-gules-pj9sgrr48z.vercel.app'),
   openGraph: {
     title: 'Tati Baraka Shayo',
     description: 'IT Professional & Academic Writer',
     type: 'website',
     locale: 'en_US',
-    url: 'https://tatibaraka.vercel.app',
+    url: 'https://portfolio-seven-gules-pj9sgrr48z.vercel.app',
     siteName: 'Tati Baraka Shayo',
   },
   twitter: {

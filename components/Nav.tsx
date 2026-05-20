@@ -66,7 +66,7 @@ return (
 <nav
 className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
 scrolled
-? 'bg-[#0a0a0f]/80 backdrop-blur-lg border-b border-border/50 shadow-lg shadow-black/10'
+? 'bg-bg-primary/80 backdrop-blur-lg border-b border-border/50 shadow-lg shadow-black/10'
 : 'bg-transparent'
 }`}
 >
@@ -141,7 +141,7 @@ initial={{ opacity: 0, height: 0 }}
 animate={{ opacity: 1, height: 'auto' }}
 exit={{ opacity: 0, height: 0 }}
 transition={{ duration: 0.25, ease: 'easeInOut' as const }}
-className="md:hidden overflow-hidden border-t border-border/50 bg-[#0a0a0f]/95 backdrop-blur-lg"
+className="md:hidden overflow-hidden border-t border-border/50 bg-bg-primary/95 backdrop-blur-lg"
 >
 <div className="px-4 py-4 space-y-1">
 {navLinks.map((link) => {
