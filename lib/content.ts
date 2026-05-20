@@ -23,6 +23,13 @@ export interface Skill {
   category: 'technical' | 'soft' | 'writing';
 }
 
+export interface Education {
+  institution: string;
+  course: string;
+  period: string;
+  details?: string;
+}
+
 // ── Bio ──
 export const bio = {
   name: 'Tati Baraka Shayo',
@@ -30,13 +37,13 @@ export const bio = {
   location: 'Kasarani, Nairobi, Kenya',
   email: 'tatibaraka@gmail.com',
   phone: '0110018700',
+  cvUrl: '/TATI%20BARAKA%20SHAYO%20CV.pdf',
   summary: `Adaptable and proactive IT professional, nearing completion of a Bachelor's Degree in Information Technology, with hands-on experience in technical support, network troubleshooting, and IT security. Proven ability to provide effective user assistance and maintain system integrity in fast-paced environments.`,
-  longBio: `I'm an IT professional and academic writer based in Nairobi, Kenya. With a strong foundation in technical support, IT security, and research-based writing, I bridge the gap between technology and communication.
-
-My experience spans frontline IT support at Thika Water and Sewerage Company, document management at Oxygène Marketing Communications, and years of academic writing — producing high-quality, original content across diverse subjects. I'm currently completing my Bachelor's in Information Technology.
-
-I'm driven by a commitment to reliability, continuous learning, and using technology to solve real problems. I'm seeking to leverage my skills in a role where I can contribute to meaningful work — ideally within organizations that make a difference.`,
-};
+  longBio: [
+    "I'm an IT professional and academic writer based in Nairobi, Kenya. With a strong foundation in technical support, IT security, and research-based writing, I bridge the gap between technology and communication.",
+    "My experience spans frontline IT support at Thika Water and Sewerage Company, document management at Oxygène Marketing Communications, and years of academic writing — producing high-quality, original content across diverse subjects. I'm currently completing my Bachelor's in Information Technology.",
+    "I'm driven by a commitment to reliability, continuous learning, and using technology to solve real problems. I'm seeking to leverage my skills in a role where I can contribute to meaningful work — ideally within organizations that make a difference.",
+  ].join('\n\n'),
 
 // ── Skills ──
 export const skills: Skill[] = [
@@ -81,6 +88,19 @@ export const experience: Experience[] = [
       'Ensured strict confidentiality and security of sensitive corporate information',
     ],
   },
+    {
+    role: 'Warehouse Assistant',
+    company: 'NEOLIFE International / GNLD',
+    location: 'Mombasa, Kenya',
+    period: 'Apr 2020 – Aug 2020',
+    highlights: [
+      'Handled incoming goods by checking and storing them daily',
+      'Printed delivery barcodes, notes, and labels for shipment preparation',
+      'Packaged and labelled products before distribution',
+      'Organized and rearranged stock to maintain orderly inventory',
+      'Maintained a clean and safe workspace environment',
+    ],
+  },
   {
     role: 'IT Support Intern',
     company: 'Thika Water and Sewerage Company (TWASCO)',
@@ -93,6 +113,32 @@ export const experience: Experience[] = [
       'Installed and upgraded hardware and software across the organization',
       'Conducted user training sessions on new software and IT tools',
     ],
+  },
+];
+
+// ── Education ──
+export const education: Education[] = [
+  {
+    institution: 'Jomo Kenyatta University of Agriculture and Technology',
+    course: "Bachelor of Science in Information Technology",
+    period: '2021 – Present',
+    details: 'Expected graduation upon completion of final internship requirement',
+  },
+  {
+    institution: 'Cisco Networking Academy',
+    course: 'Cisco Networking (I, II, III)',
+    period: '2023',
+  },
+  {
+    institution: 'Jomo Kenyatta University of Agriculture and Technology',
+    course: 'Diploma in Information Technology',
+    period: '2021 – 2023',
+  },
+  {
+    institution: 'Upper Hill School',
+    course: 'Secondary Education',
+    period: '2016 – 2019',
+    details: 'Drama Club, Music Club, World Youth Alliance certificates',
   },
 ];
 

@@ -2,8 +2,8 @@
 
 import { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
-import { MapPin, Mail, Phone } from 'lucide-react';
-import { bio } from '@/lib/content';
+import { MapPin, Mail, Phone, GraduationCap, FileDown } from 'lucide-react';
+import { bio, education } from '@/lib/content';
 import SectionHeading from '@/components/SectionHeading';
 
 const infoCards = [
@@ -59,6 +59,42 @@ export default function About() {
               {paragraph}
             </motion.p>
           ))}
+
+          {/* Education Timeline */}
+          <motion.div variants={itemVariants} className="pt-4">
+            <h3 className="text-sm font-semibold text-text-primary mb-4 flex items-center gap-2">
+              <GraduationCap className="h-4 w-4 text-accent" />
+              Education
+            </h3>
+            <div className="space-y-3">
+              {education.map((edu) => (
+                <div
+                  key={edu.course}
+                  className="relative pl-5 border-l border-border hover:border-accent/40 transition-colors"
+                >
+                  <div className="absolute left-[-4.5px] top-1.5 h-2 w-2 rounded-full bg-accent/60" />
+                  <p className="text-sm font-medium text-text-primary">{edu.course}</p>
+                  <p className="text-xs text-text-secondary/80">{edu.institution}</p>
+                  <span className="text-[11px] text-text-secondary/60">{edu.period}</span>
+                  {edu.details && (
+                    <p className="text-[11px] text-text-secondary/50 mt-0.5 italic">{edu.details}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* CV Download */}
+          <motion.div variants={itemVariants} className="pt-2">
+            <a
+              href={bio.cvUrl}
+              download
+              className="group inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-accent text-white font-semibold text-sm shadow-lg shadow-accent/25 hover:shadow-accent/40 transition-all duration-300 hover:scale-105 active:scale-95"
+            >
+              <FileDown className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5" />
+              Download CV
+            </a>
+          </motion.div>
         </div>
 
         {/* Decorative / Info column */}
@@ -70,8 +106,8 @@ export default function About() {
             {infoCards.map((card) => {
               const Icon = card.icon;
               const content = (
-                <div className="group flex items-start gap-4 p-5 rounded-xl bg-bg-card border border-border hover:border-accent/30 transition-colors duration-300">
-                  <div className="flex-shrink-0 h-10 w-10 rounded-lg bg-accent-muted flex items-center justify-center">
+                <div className="group flex items-start gap-4 p-5 rounded-xl bg-bg-card/60 backdrop-blur-sm border border-border hover:border-accent/30 hover:bg-bg-card/80 transition-all duration-300">
+                  <div className="flex-shrink-0 h-10 w-10 rounded-lg bg-accent-muted flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
                     <Icon className="h-5 w-5 text-accent" />
                   </div>
                   <div>
@@ -99,10 +135,10 @@ export default function About() {
             })}
           </motion.div>
 
-          {/* Decorative element */}
+          {/* Currently status */}
           <motion.div
             variants={itemVariants}
-            className="mt-8 p-6 rounded-xl bg-gradient-to-br from-accent/5 to-transparent border border-accent/10"
+            className="mt-8 p-6 rounded-xl bg-gradient-to-br from-accent/5 to-transparent border border-accent/10 backdrop-blur-sm"
           >
             <div className="flex items-center gap-3 mb-3">
               <div className="h-2 w-2 rounded-full bg-accent animate-pulse" />
