@@ -42,16 +42,16 @@ animate={isInView ? 'visible' : 'hidden'}
 className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
 >
 {projects.map((project, index) => (
-<motion.div
-key={project.title}
-variants={cardVariants}
-whileHover={{ scale: 1.02 }}
-transition={{ duration: 0.3, ease: 'easeOut' }}
-className="group"
->
-<div
-className="relative h-full p-6 rounded-xl bg-bg-card border border-border hover:border-accent/30 transition-all duration-300 hover:shadow-lg hover:shadow-accent/5"
->
+      <motion.div
+              key={project.title}
+              variants={cardVariants}
+              whileHover={{ scale: 1.03, y: -6 }}
+              transition={{ duration: 0.4, ease: 'ease-elastic-3' as any }}
+              className="group"
+            >
+              <div
+                className="relative h-full p-6 rounded-xl bg-bg-card border border-border hover:border-accent/40 hover:shadow-xl hover:shadow-accent/10 transition-all duration-500 hover:bg-bg-card/80"
+              >
 {/* Card number indicator */}
 <div className="text-4xl font-bold font-heading text-accent/10 absolute top-4 right-4 select-none">
 {String(index + 1).padStart(2, '0')}
