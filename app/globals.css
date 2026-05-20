@@ -3,15 +3,17 @@
 
 /* ── Design Tokens ── */
 @theme {
-  --color-bg-primary: #0a0a0f;
-  --color-bg-secondary: #111118;
-  --color-bg-card: #1a1a25;
+  --color-bg-primary: #08090a;
+  --color-bg-secondary: #0f1011;
+  --color-bg-card: rgba(255, 255, 255, 0.03);
+  --color-bg-elevated: #191a1b;
   --color-text-primary: #e4e4e7;
   --color-text-secondary: #9ca3af;
+  --color-text-tertiary: #8a8f98;
   --color-accent: #10b981;
   --color-accent-hover: #34d399;
-  --color-accent-muted: rgba(16, 185, 129, 0.15);
-  --color-border: #27272a;
+  --color-accent-muted: rgba(16, 185, 129, 0.1);
+  --color-border: rgba(255, 255, 255, 0.08);
 
   --font-sans: 'Inter', system-ui, sans-serif;
   --font-heading: 'Space Grotesk', system-ui, sans-serif;
@@ -40,6 +42,7 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;
   transition: background-color 0.3s ease, color 0.3s ease;
+  font-feature-settings: "cv01", "ss03";
 }
 
 body {
@@ -76,7 +79,7 @@ body {
 
 /* ── Utility Classes ── */
 .gradient-text {
-  background: linear-gradient(135deg, #10b981, #34d399, #6ee7b7);
+  background: linear-gradient(135deg, #10b981, #34d399);
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -96,7 +99,7 @@ body {
 }
 
 .hero-gradient {
-  background: linear-gradient(135deg, #0a0a0f 0%, #11111f 50%, #0a1a0f 100%);
+  background: linear-gradient(135deg, #08090a 0%, #0f1011 50%, #0a1a0f 100%);
   background-size: 400% 400%;
   animation: gradient-shift 15s ease infinite;
 }
@@ -110,10 +113,10 @@ body {
 }
 
 .glass-card {
-  background: rgba(26, 26, 37, 0.4);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 /* ── Scrollbar ── */

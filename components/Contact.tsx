@@ -119,7 +119,7 @@ value: bio.location,
 ];
 
 return (
-<section id="contact" className="py-24 px-4 relative" ref={sectionRef}>
+<section id="contact" className="py-28 px-4 relative" ref={sectionRef}>
 {/* Section heading */}
 <SectionHeading title="Get In Touch" />
 

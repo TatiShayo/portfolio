@@ -11,7 +11,7 @@ const sectionRef = useRef<HTMLDivElement>(null);
 const isInView = useInView(sectionRef, { once: true, margin: '-100px' });
 
 return (
-<section id="experience" className="py-24 px-4 relative" ref={sectionRef}>
+<section id="experience" className="py-28 px-4 relative" ref={sectionRef}>
 {/* Section heading */}
 <SectionHeading title="Experience" />
 

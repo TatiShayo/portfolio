@@ -24,7 +24,7 @@ export default function Testimonials() {
   const isInView = useInView(ref, { once: true, margin: '-100px' });
 
   return (
-    <section id="testimonials" className="py-24 px-4 relative" ref={ref}>
+    <section id="testimonials" className="py-28 px-4 relative" ref={ref}>
       <SectionHeading title="What People Say" />
       <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
         {testimonials.map((t, i) => (

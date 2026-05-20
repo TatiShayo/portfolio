@@ -38,7 +38,7 @@ export default function About() {
   const paragraphs = bio.longBio.split('\n\n');
 
   return (
-    <section id="about" className="py-24 px-4 relative" ref={sectionRef}>
+    <section id="about" className="py-28 px-4 relative" ref={sectionRef}>
       <SectionHeading title="About Me" />
 
       {/* Two-column layout */}
