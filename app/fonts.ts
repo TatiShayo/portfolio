@@ -1,4 +1,4 @@
-import { Inter } from 'next/font/google';
+import { Inter, Space_Grotesk, JetBrains_Mono, Caveat } from 'next/font/google';
 
 export const inter = Inter({
   subsets: ['latin'],
@@ -6,6 +6,21 @@ export const inter = Inter({
   display: 'swap',
 });
 
-// Inter serves as both body and heading font for consistency.
-// The --font-heading CSS variable maps to Inter via the theme config.
-export const spaceGrotesk = inter;
+export const spaceGrotesk = Space_Grotesk({
+  subsets: ['latin'],
+  variable: '--font-space-grotesk',
+  display: 'swap',
+});
+
+export const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--font-jetbrains-mono',
+  display: 'swap',
+});
+
+export const caveat = Caveat({
+  subsets: ['latin'],
+  variable: '--font-caveat',
+  display: 'swap',
+});
+

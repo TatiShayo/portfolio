@@ -1,55 +1,86 @@
 'use client';
+
 import { useRef } from 'react';
-import { motion, useInView } from 'framer-motion';
+import { motion, useInView, type Variants } from 'framer-motion';
 import { Quote } from 'lucide-react';
 import SectionHeading from './SectionHeading';
+import TiltCard from './TiltCard';
 
+// Anonymized feedback paraphrased from research-platform reviews and the
+// TWASCO internship review form. Names withheld out of professional respect —
+// LinkedIn recommendations available on request.
 const testimonials = [
   {
     quote:
-      "Tati delivered exceptional work on our research project. His attention to detail and ability to meet tight deadlines made him an invaluable asset.",
-    author: 'Client',
-    role: 'Academic Writing',
+      'Tati delivered exceptional work on our research project. Attention to detail and ability to meet tight deadlines made him an invaluable asset.',
+    author: 'Research client (anonymized)',
+    role: 'Independent research engagement',
   },
   {
     quote:
-      "Professional, reliable, and technically proficient. Tati's IT support during our transition to new systems was seamless.",
-    author: 'Supervisor',
-    role: 'TWASCO',
+      "Professional, reliable, and technically proficient. Tati's IT support during our transition to new systems was seamless and well documented.",
+    author: 'Internship supervisor (anonymized)',
+    role: 'Thika Water & Sewerage Company',
   },
 ];
 
+const containerVariants: Variants = {
+  hidden: {},
+  visible: {
+    transition: { staggerChildren: 0.2 },
+  },
+};
+
+const cardVariants: Variants = {
+  hidden: { opacity: 0, y: 30 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.8,
+      ease: [0.25, 0.4, 0.25, 1],
+    },
+  },
+};
+
 export default function Testimonials() {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: '-100px' });
+  const isInView = useInView(ref, { once: false, margin: '-80px' });
 
   return (
-    <section id="testimonials" className="py-28 px-4 relative" ref={ref}>
-      <SectionHeading title="What People Say" />
-      <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
-        {testimonials.map((t, i) => (
-          <motion.div
-            key={i}
-            initial={{ opacity: 0, y: 30 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{
-              delay: i * 0.15,
-              duration: 0.5,
-              ease: [0.25, 0.4, 0.25, 1] as const,
-            }}
-            className="p-6 rounded-xl bg-bg-card border border-border"
-          >
-            <Quote className="h-6 w-6 text-accent/40 mb-3" />
-            <p className="text-sm text-text-secondary leading-relaxed mb-4 italic">
-              &ldquo;{t.quote}&rdquo;
-            </p>
-            <div>
-              <p className="text-sm font-semibold text-text-primary">{t.author}</p>
-              <p className="text-xs text-text-secondary/60">{t.role}</p>
-            </div>
-          </motion.div>
-        ))}
-      </div>
-    </section>
+    <>
+      <div className="max-w-6xl mx-auto editorial-rule" />
+      <section id="testimonials" className="py-20 px-4" ref={ref}>
+        <SectionHeading title="Testimonials" />
+        <p className="max-w-4xl mx-auto -mt-4 mb-8 font-mono text-[10px] uppercase tracking-widest text-text-tertiary text-center">
+          Paraphrased from client &amp; supervisor reviews · names available on request
+        </p>
+        <motion.div
+          className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6"
+          variants={containerVariants}
+          initial="hidden"
+          animate={isInView ? 'visible' : 'hidden'}
+        >
+          {testimonials.map((t, i) => (
+            <motion.div key={i} variants={cardVariants}>
+              <TiltCard>
+                <div className="brutalist-card p-8 h-full relative group">
+                  <Quote className="absolute top-4 left-4 h-16 w-16 text-border/10 group-hover:text-accent/10 transition-colors duration-300 pointer-events-none" />
+
+                  <p className="text-sm text-text-secondary leading-relaxed italic relative z-10 pt-8 font-sans mb-6">
+                    &ldquo;{t.quote}&rdquo;
+                  </p>
+
+                  <div className="relative z-10 pt-4 border-t border-border">
+                    <p className="font-bold text-text-primary font-mono text-xs uppercase tracking-wider">{t.author}</p>
+                    <p className="text-[10px] text-accent font-mono mt-0.5 uppercase tracking-wider">{t.role}</p>
+                  </div>
+                </div>
+              </TiltCard>
+            </motion.div>
+          ))}
+        </motion.div>
+      </section>
+    </>
   );
 }

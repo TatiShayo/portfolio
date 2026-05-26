@@ -1,44 +1,28 @@
 'use client';
 
-import { Mail, GitBranch, MessageCircle } from 'lucide-react';
+import Link from 'next/link';
 import { socialLinks } from '@/lib/content';
-
-const iconMap: Record<string, React.ElementType> = {
-  Mail,
-  GitBranch,
-  MessageCircle,
-};
-
-// LinkedIn icon isn't in lucide-react, render inline SVG
-function LinkedinIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      fill="currentColor"
-      viewBox="0 0 24 24"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
-    </svg>
-  );
-}
-
-const iconMapFull: Record<string, React.ElementType> = {
-  ...iconMap,
-  Linkedin: LinkedinIcon,
-};
+import { iconMap } from '@/lib/social-icons';
+import NairobiClock from '@/components/NairobiClock';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-bg-primary border-t border-border/50">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="flex flex-col items-center gap-8">
+    <footer className="font-mono select-none">
+      <div className="max-w-6xl mx-auto editorial-rule" />
+
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+          {/* Copyright */}
+          <p className="text-[11px] text-text-tertiary uppercase tracking-widest">
+            &copy; {currentYear} Tati Baraka Shayo
+          </p>
+
           {/* Social links */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
             {socialLinks.map((link) => {
-              const Icon = iconMapFull[link.icon] || iconMap[link.icon];
+              const Icon = iconMap[link.icon];
               if (!Icon) return null;
               return (
                 <a
@@ -47,9 +31,9 @@ export default function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={link.name}
-                  className="h-10 w-10 flex items-center justify-center rounded-lg border border-border bg-bg-card text-text-secondary hover:text-accent hover:border-accent/30 transition-all duration-200"
+                  className="h-9 w-9 flex items-center justify-center border border-border text-text-secondary hover:bg-text-primary hover:text-bg-primary hover:border-text-primary transition-colors duration-200"
                 >
-                  <Icon className="h-5 w-5" />
+                  <Icon />
                 </a>
               );
             })}
@@ -59,10 +43,10 @@ export default function Footer() {
           <a
             href="/TATI%20BARAKA%20SHAYO%20CV.pdf"
             download
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-accent/10 border border-accent/20 text-accent hover:bg-accent/20 hover:border-accent/40 transition-all duration-200 text-sm font-medium"
+            className="btn-press inline-flex items-center gap-2 px-4 py-2 border border-border text-text-secondary hover:bg-text-primary hover:text-bg-primary hover:border-text-primary transition-colors duration-200 text-[10px] font-bold uppercase tracking-wider"
           >
             <svg
-              className="h-4 w-4"
+              className="h-3.5 w-3.5"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -76,10 +60,19 @@ export default function Footer() {
             </svg>
             Download CV
           </a>
+        </div>
 
-          {/* Copyright */}
-          <p className="text-sm text-text-secondary text-center">
-            &copy; {currentYear} Tati Baraka Shayo. All rights reserved.
+        {/* Live clock + /now link + attribution */}
+        <div className="mt-8 pt-4 border-t border-border/20 flex flex-wrap items-center justify-between gap-3">
+          <NairobiClock />
+          <Link
+            href="/now"
+            className="font-mono text-[10px] text-text-tertiary uppercase tracking-[0.2em] hover:text-accent transition-colors"
+          >
+            /now · what I&apos;m up to
+          </Link>
+          <p className="text-[10px] text-text-tertiary/60 font-mono uppercase tracking-[0.2em]">
+            Designed &amp; built by Tati Baraka Shayo · Press <kbd className="px-1 border border-border">⌘K</kbd>
           </p>
         </div>
       </div>

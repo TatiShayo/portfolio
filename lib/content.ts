@@ -33,15 +33,16 @@ export interface Education {
 // ── Bio ──
 export const bio = {
   name: 'Tati Baraka Shayo',
-  tagline: 'IT Professional & Academic Writer',
+  tagline: 'IT Professional & Researcher',
   location: 'Kasarani, Nairobi, Kenya',
   email: 'tatibaraka@gmail.com',
-  phone: '0110018700',
+  phone: '+254 110 018 700',
+  phoneE164: '+254110018700', // tel: link target — E.164 format
   cvUrl: '/TATI%20BARAKA%20SHAYO%20CV.pdf',
   summary: `Adaptable and proactive IT professional, nearing completion of a Bachelor's Degree in Information Technology, with hands-on experience in technical support, network troubleshooting, and IT security. Proven ability to provide effective user assistance and maintain system integrity in fast-paced environments.`,
   longBio: [
-    "I'm an IT professional and academic writer based in Nairobi, Kenya. With a strong foundation in technical support, IT security, and research-based writing, I bridge the gap between technology and communication.",
-    "My experience spans frontline IT support at Thika Water and Sewerage Company, document management at Oxygène Marketing Communications, and years of academic writing — producing high-quality, original content across diverse subjects. I'm currently completing my Bachelor's in Information Technology.",
+    "I'm an IT professional and independent researcher based in Nairobi, Kenya. With a strong foundation in technical support, IT security, and research-driven writing, I bridge the gap between technology and communication.",
+    "My experience spans frontline IT support at Thika Water and Sewerage Company, document management at Oxygène Marketing Communications, and years of independent research — producing high-quality, well-sourced content across diverse subjects. I'm currently completing my Bachelor's in Information Technology.",
     "I'm driven by a commitment to reliability, continuous learning, and using technology to solve real problems. I'm seeking to leverage my skills in a role where I can contribute to meaningful work — ideally within organizations that make a difference.",
   ].join('\n\n'),
 };
@@ -54,8 +55,8 @@ export const skills: Skill[] = [
   { name: 'IT Security & Data Backup', level: 80, category: 'technical' },
   { name: 'Windows OS Environments', level: 90, category: 'technical' },
   { name: 'Technical Documentation', level: 85, category: 'technical' },
-  { name: 'Academic Writing & Research', level: 95, category: 'writing' },
-  { name: 'Plagiarism-Free Content', level: 95, category: 'writing' },
+  { name: 'Research & Technical Writing', level: 95, category: 'writing' },
+  { name: 'Source Verification & Analysis', level: 95, category: 'writing' },
   { name: 'Deadline Management', level: 90, category: 'soft' },
   { name: 'Communication & Collaboration', level: 88, category: 'soft' },
   { name: 'Problem-Solving & Research', level: 92, category: 'soft' },
@@ -65,16 +66,16 @@ export const skills: Skill[] = [
 // ── Experience ──
 export const experience: Experience[] = [
   {
-    role: 'Academic Writer',
+    role: 'Independent Researcher & Technical Writer',
     company: 'Freelance',
     location: 'Nairobi, Kenya',
     period: '2021 – Present',
     highlights: [
-      'Conduct in-depth research on diverse academic topics across multiple disciplines',
-      'Produce high-quality, original written content adhering to academic standards',
+      'Conduct in-depth research on diverse topics across multiple disciplines',
+      'Produce high-quality, well-sourced technical and analytical content',
       'Manage multiple projects simultaneously while meeting tight deadlines',
       'Collaborate with clients to understand requirements and incorporate feedback',
-      'Deliver exceptional, plagiarism-free content through iterative revisions',
+      'Deliver thoroughly researched content through iterative revisions',
     ],
   },
   {
@@ -144,27 +145,32 @@ export const education: Education[] = [
 ];
 
 // ── Projects ──
+// Note: omit `github`/`link` when not yet public. The UI hides buttons when missing,
+// so empty placeholders never leak as dead anchors.
 export const projects: Project[] = [
   {
-    title: 'Academic Writing Portfolio',
+    title: 'Research & Analysis Portfolio',
     description:
-      'A collection of published academic papers, research essays, and client deliverables spanning business, technology, and social sciences.',
-    tags: ['Research', 'Academic Writing', 'Editing'],
-    github: '#',
+      'Published research papers, analytical reports, and technical deliverables across technology, business, and social sciences. Drafted, verified, and revised through iterative client review.',
+    tags: ['Research', 'Technical Writing', 'Analysis'],
   },
   {
     title: 'Network Infrastructure Analysis',
     description:
-      'Comprehensive analysis of network topology and security protocols for a mid-sized organization, with recommendations for optimization.',
-    tags: ['Networking', 'Security', 'Analysis'],
-    github: '#',
+      'Analyzed network topology and security protocols for a mid-sized organization. Documented topology, identified bottlenecks, and recommended VLAN segmentation + firewall hardening.',
+    tags: ['Networking', 'Security', 'CCNA'],
   },
   {
     title: 'IT Support Knowledge Base',
     description:
-      'Created a centralized documentation system for common IT issues, troubleshooting steps, and solutions to streamline user support.',
+      'Centralized documentation system for common IT issues, troubleshooting steps, and resolutions — built during the TWASCO internship to streamline first-line user support.',
     tags: ['Documentation', 'IT Support', 'Knowledge Management'],
-    github: '#',
+  },
+  {
+    title: 'Document Archive Digitization',
+    description:
+      'Categorized and digitized over 10,000 corporate files at Oxygène Marketing Communications. Designed a folder taxonomy that improved retrieval speed and preserved confidentiality.',
+    tags: ['Data Management', 'Process Design', 'Confidentiality'],
   },
 ];
 

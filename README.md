@@ -1,0 +1,158 @@
+# Tati Baraka Shayo — Portfolio
+
+Personal portfolio for **Tati Baraka Shayo** — IT professional and independent researcher in Nairobi, Kenya.
+
+Built with **Next.js 15** (App Router), **React 19**, **Tailwind v4**, **Framer Motion**, and **TypeScript**.
+
+---
+
+## Stack
+
+| Layer | Choice |
+|------|--------|
+| Framework | Next.js 15 (App Router, Edge runtime for OG) |
+| UI | React 19 + Tailwind v4 |
+| Animation | Framer Motion + Lenis smooth scroll |
+| Typography | Inter · Space Grotesk · JetBrains Mono · Caveat |
+| Icons | Lucide |
+| Email | Resend (graceful fallback when key missing) |
+| Analytics | Vercel Speed Insights + Vercel Analytics |
+| Hosting | Vercel |
+
+---
+
+## Local development
+
+```bash
+npm install
+cp .env.example .env.local   # fill in values
+npm run dev
+```
+
+Visit http://localhost:3000.
+
+---
+
+## Environment variables
+
+| Variable | Required | Purpose |
+|---------|----------|---------|
+| `NEXT_PUBLIC_SITE_URL` | yes (in prod) | Canonical URL used by metadata, sitemap, JSON-LD. |
+| `RESEND_API_KEY` | yes (for email) | Sends contact-form submissions via [Resend](https://resend.com). Without it, submissions are logged to the server console. |
+| `CONTACT_TO_EMAIL` | no | Override where the contact form delivers. Defaults to `tatibaraka@gmail.com`. |
+| `CONTACT_FROM_EMAIL` | no | "From" header. Defaults to `Portfolio <onboarding@resend.dev>`. Use a verified domain in production. |
+
+Set these in **Vercel → Project → Settings → Environment Variables** before deploying.
+
+---
+
+## Project structure
+
+```
+app/
+  layout.tsx              # Root layout, metadata, JSON-LD, analytics
+  page.tsx                # Single-page composition
+  fonts.ts                # next/font Google declarations
+  globals.css             # Theme tokens, print styles, reduced-motion
+  providers.tsx           # Theme, smooth scroll, cursor, command palette
+  opengraph-image.tsx     # Dynamic OG image (Edge runtime)
+  twitter-image.tsx       # Reuses OG image for Twitter cards
+  sitemap.ts · robots.ts · manifest.ts
+  now/page.tsx            # /now — current focus snapshot
+  api/contact/route.ts    # Contact form: Resend + honeypot + rate limit
+
+components/
+  Hero · About · Skills · Projects · Experience · Testimonials · Contact
+  Nav · Footer · ThemeToggle · MobileBottomNav
+  CommandPalette · KeyboardShortcuts · EasterEggs (Konami + console hello)
+  Terminal · InteractiveShell (mounted between Experience & Testimonials)
+  CustomCursor (respects pointer/hover/reduced-motion)
+  LoadingScreen (450ms — skipped under reduced-motion)
+  MarqueeTicker (pausable + reduced-motion aware)
+  StatsCounter · NairobiClock · RadarChart (a11y data table inside)
+  MagneticButton · TiltCard · SpotlightCard
+  SectionHeading · ScrollProgress · ScrollToTop · StickySection · SmoothScroll
+  CvModal
+
+lib/
+  content.ts              # All bio/skills/projects/experience data
+  site.ts                 # Single source for SITE_URL
+  social-icons.tsx        # Shared social SVG iconMap
+
+public/
+  TATI BARAKA SHAYO CV.pdf
+  favicon.svg
+  humans.txt
+  images/tati_portrait.jpg
+```
+
+---
+
+## Notable features
+
+### Security
+- **CSP** with `frame-ancestors`, `form-action`, `base-uri`, `upgrade-insecure-requests`.
+- **HSTS** (2 years), **COOP**, **CORP**.
+- **Permissions-Policy** denies camera/mic/geo/FLoC.
+- **Contact API**: in-memory rate limit (3/min/IP) + honeypot + server-side sanitization + 4 KB message cap.
+
+### Accessibility
+- Skip-to-content link.
+- `prefers-reduced-motion` respected by LoadingScreen, MarqueeTicker, StatsCounter, CustomCursor.
+- `pointer: fine` + `hover: hover` gating on CustomCursor — never breaks touch / a11y devices.
+- Hero heading has `aria-label`; per-character spans are `aria-hidden`.
+- RadarChart includes a screen-reader data table.
+- Marquee has a pause toggle.
+- `:focus-visible` ring everywhere.
+
+### SEO
+- Single canonical URL via `NEXT_PUBLIC_SITE_URL`.
+- Schema.org `Person` JSON-LD with `sameAs`, `alumniOf`, `knowsAbout`, `knowsLanguage`.
+- Dynamic OG + Twitter image generated at the edge.
+- Robots + sitemap referencing `/` and `/now`.
+
+### Performance
+- Below-fold sections lazy-loaded via `next/dynamic`.
+- LoadingScreen reduced to 450ms; reduced-motion skips it entirely.
+- Removed unused `@tsparticles/*` and `open-props` (~80 kB saved).
+
+### Delight
+- **⌘K** command palette (navigate, theme, CV, email, WhatsApp, "surprise me").
+- **Konami code** (↑↑↓↓←→←→BA) → confetti.
+- Styled **console.log** hello message for devs who open DevTools.
+- **Interactive shell** section with real commands (`help`, `cv`, `matrix`, `sudo hire tati`).
+- Live **Nairobi clock** + "Karibu" greeting in hero and footer.
+- **Print stylesheet** — the page prints as a backup CV.
+
+---
+
+## Deployment
+
+The repo is configured for Vercel. Any push to `main` triggers a production deploy.
+
+1. Push to GitHub.
+2. Import the repo in Vercel.
+3. Add the env vars from `.env.example`.
+4. (Optional) Add a custom domain in **Project → Settings → Domains**. Update `NEXT_PUBLIC_SITE_URL` to match.
+
+### Pre-deploy checklist
+- [ ] `npm run build` succeeds locally.
+- [ ] `RESEND_API_KEY` is set in Vercel (or you accept the console-only fallback).
+- [ ] `NEXT_PUBLIC_SITE_URL` matches the production domain.
+
+---
+
+## Upgrade paths
+
+- **Custom domain** → swap `NEXT_PUBLIC_SITE_URL` and Resend `CONTACT_FROM_EMAIL` to use it.
+- **Cloudflare Turnstile** on the contact form for serious bot defense.
+- **Upstash Redis** instead of in-memory rate limiting for multi-region edge.
+- **Project case studies** as `/projects/[slug]` MDX pages.
+- **Blog** at `/blog` — pulls in long-tail SEO and demonstrates technical writing.
+
+---
+
+## License
+
+All content (text, images, CV) © Tati Baraka Shayo.
+Code structure may be borrowed for educational reference — please don't clone the persona.

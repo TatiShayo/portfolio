@@ -2,124 +2,127 @@
 
 import { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
-import { ExternalLink, GitBranch } from 'lucide-react';
+import { ExternalLink, GitBranch, ArrowUpRight, ArrowRight } from 'lucide-react';
 import { projects } from '@/lib/content';
 import SectionHeading from '@/components/SectionHeading';
+import TiltCard from '@/components/TiltCard';
 
-const containerVariants = {
-hidden: { opacity: 0 },
-visible: {
-opacity: 1,
-transition: {
-staggerChildren: 0.15,
-},
-},
-};
-
-const cardVariants = {
-hidden: { opacity: 0, y: 40 },
-visible: {
-opacity: 1,
-y: 0,
-transition: { duration: 0.6, ease: [0.25, 0.4, 0.25, 1] as const },
-},
+const itemVariants = {
+  hidden: { opacity: 0, x: 40 },
+  visible: (i: number) => ({
+    opacity: 1,
+    x: 0,
+    transition: {
+      duration: 0.5,
+      delay: i * 0.1,
+      ease: [0.25, 0.4, 0.25, 1] as const,
+    },
+  }),
 };
 
 export default function Projects() {
-const sectionRef = useRef<HTMLDivElement>(null);
-const isInView = useInView(sectionRef, { once: true, margin: '-100px' });
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const isInView = useInView(sectionRef, { once: false, margin: '-100px' });
 
-return (
-<section id="projects" className="py-28 px-4 relative" ref={sectionRef}>
-{/* Section heading */}
-<SectionHeading title="Featured Projects" />
+  return (
+    <>
+      <div className="max-w-6xl mx-auto editorial-rule" />
+      <section id="projects" className="py-20" ref={sectionRef}>
+        <div className="px-4">
+          <SectionHeading title="Featured Projects" />
+        </div>
 
-{/* Projects grid */}
-<motion.div
-variants={containerVariants}
-initial="hidden"
-animate={isInView ? 'visible' : 'hidden'}
-className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
->
-{projects.map((project, index) => (
-      <motion.div
-              key={project.title}
-              variants={cardVariants}
-              whileHover={{ scale: 1.03, y: -6 }}
-              transition={{ duration: 0.4, ease: 'ease-elastic-3' as any }}
-              className="group"
-            >
-              <div
-                className="relative h-full p-6 rounded-xl bg-bg-card border border-border hover:border-accent/40 hover:shadow-xl hover:shadow-accent/10 transition-all duration-500 hover:bg-bg-card/80"
+        {/* Horizontal scroll hint */}
+        <div className="px-4 max-w-6xl mx-auto mb-6 flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-text-tertiary">
+          <span>Scroll sideways</span>
+          <ArrowRight className="h-3 w-3" />
+        </div>
+
+        {/* Horizontal scroll container */}
+        <div className="overflow-x-auto overflow-y-hidden pb-6 scrollbar-hide">
+          <div className="flex gap-6 px-4 md:px-[max(1rem,calc((100vw-72rem)/2+1rem))]">
+            {projects.map((project, index) => (
+              <motion.div
+                key={project.title}
+                custom={index}
+                variants={itemVariants}
+                initial="hidden"
+                animate={isInView ? 'visible' : 'hidden'}
+                className="shrink-0 w-80 sm:w-96"
               >
-{/* Card number indicator */}
-<div className="text-4xl font-bold font-heading text-accent/10 absolute top-4 right-4 select-none">
-{String(index + 1).padStart(2, '0')}
-</div>
+                <TiltCard className="h-full">
+                  <div
+                    className="brutalist-card p-6 h-full flex flex-col justify-between group"
+                    data-cursor="VIEW"
+                  >
+                    {/* Header */}
+                    <div>
+                      <div className="flex items-center justify-between pb-3 border-b border-border mb-4">
+                        <span className="font-mono text-[10px] uppercase tracking-widest text-text-tertiary">
+                          Project {String(index + 1).padStart(2, '0')}
+                        </span>
+                        <ArrowUpRight className="h-4 w-4 text-text-tertiary group-hover:text-accent group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                      </div>
 
-{/* Title */}
-<h3
-className="text-lg font-semibold text-text-primary mb-3 relative z-10"
-style={{ transform: 'translateZ(30px)' }}
->
-{project.title}
-</h3>
+                      <h3 className="text-base font-black font-heading uppercase text-text-primary mb-3 group-hover:text-accent transition-colors">
+                        {project.title}
+                      </h3>
 
-{/* Description */}
-<p
-className="text-sm text-text-secondary leading-relaxed mb-5 relative z-10"
-style={{ transform: 'translateZ(20px)' }}
->
-{project.description}
-</p>
+                      <p className="text-xs text-text-secondary leading-relaxed font-sans mb-4">
+                        {project.description}
+                      </p>
+                    </div>
 
-{/* Tech tags */}
-<div
-className="flex flex-wrap gap-2 mb-5 relative z-10"
-style={{ transform: 'translateZ(15px)' }}
->
-{project.tags.map((tag) => (
-<span
-key={tag}
-className="px-2.5 py-1 text-xs font-medium rounded-full bg-accent-muted text-accent border border-accent/10"
->
-{tag}
-</span>
-))}
-</div>
+                    {/* Tags + Links */}
+                    <div>
+                      <div className="flex flex-wrap gap-1.5 mb-4">
+                        {project.tags.map((tag) => (
+                          <span
+                            key={tag}
+                            className="px-2 py-0.5 text-[9px] font-bold font-mono uppercase tracking-wider border border-border text-text-primary"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
 
-{/* Links */}
-<div
-className="flex items-center gap-4 relative z-10"
-style={{ transform: 'translateZ(25px)' }}
->
-{project.link && (
-<a
-href={project.link}
-target="_blank"
-rel="noopener noreferrer"
-className="flex items-center gap-1.5 text-xs font-medium text-accent hover:text-accent-hover transition-colors"
->
-<ExternalLink className="h-3.5 w-3.5" />
-Live Demo
-</a>
-)}
-{project.github && (
-<a
-href={project.github}
-target="_blank"
-rel="noopener noreferrer"
-className="flex items-center gap-1.5 text-xs font-medium text-text-secondary hover:text-text-primary transition-colors"
->
-<GitBranch className="h-3.5 w-3.5" />
-Source
-</a>
-)}
-</div>
-</div>
-</motion.div>
-))}
-</motion.div>
-</section>
-);
+                      <div className="flex items-center gap-4 pt-3 border-t border-border">
+                        {project.link && project.link !== '#' && (
+                          <a
+                            href={project.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn-press flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider text-text-primary hover:text-accent transition-colors"
+                          >
+                            <ExternalLink className="h-3 w-3" />
+                            Live Preview
+                          </a>
+                        )}
+                        {project.github && project.github !== '#' && (
+                          <a
+                            href={project.github}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn-press flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider text-text-secondary hover:text-text-primary transition-colors"
+                          >
+                            <GitBranch className="h-3 w-3" />
+                            View Source
+                          </a>
+                        )}
+                        {!project.link && !project.github && (
+                          <span className="font-mono text-[10px] uppercase tracking-wider text-text-tertiary/70">
+                            Case study coming soon
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </TiltCard>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
 }

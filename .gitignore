@@ -27,3 +27,10 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .vercel
+
+# editor/agent scratch
+.iter-log.md
+.claude/
+
+# stray media at repo root
+/cv website.mp4
