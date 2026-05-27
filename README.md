@@ -179,11 +179,19 @@ The repo is configured for Vercel. Any push to `main` triggers a production depl
 
 ## Upgrade paths
 
-- **Custom domain** → swap `NEXT_PUBLIC_SITE_URL` and Resend `CONTACT_FROM_EMAIL` to use it.
-- **Cloudflare Turnstile** on the contact form for serious bot defense.
-- **Upstash Redis** instead of in-memory rate limiting for multi-region edge.
-- **Project case studies** as `/projects/[slug]` MDX pages.
-- **Blog** at `/blog` — pulls in long-tail SEO and demonstrates technical writing.
+See **[ROADMAP.md](./ROADMAP.md)** for the full categorized backlog —
+~80 prioritized improvements across content, performance, accessibility,
+SEO, security, design, terminal extensions, AI features, and developer
+experience. Each item has priority (P0–P3), effort (S/M/L/XL), why,
+what, and where, written so any developer or AI agent can pick it up
+without context from this session.
+
+The highest-impact items (P0) right now:
+1. Buy a custom domain and set `NEXT_PUBLIC_SITE_URL`
+2. Set `RESEND_API_KEY` in Vercel so the contact form actually delivers
+3. Submit the sitemap to Google Search Console
+4. Push real GitHub repos so the linked username doesn't 404
+5. Ship at least one `/blog` post (the single biggest SEO unlock)
 
 ---
 

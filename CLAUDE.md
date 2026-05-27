@@ -56,6 +56,11 @@
 - `Home` / `End` → top / bottom
 - `↑↑↓↓←→←→BA` → Konami confetti
 
+## Future work
+See [ROADMAP.md](./ROADMAP.md) — categorized backlog of every improvement
+considered but not yet shipped, with priority/effort estimates and enough
+spec for a fresh AI agent to pick up any item cold.
+
 ## Terminal commands (#shell section, Terminal.tsx)
 - **SYSTEM**: help · man <cmd> · clear · history · banner · neofetch · date · echo · theme [light|dark|toggle]
 - **INFO**: about · whoami · whois tati · skills · experience · education · contact · social · cv
