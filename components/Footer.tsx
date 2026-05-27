@@ -62,15 +62,32 @@ export default function Footer() {
           </a>
         </div>
 
-        {/* Live clock + /now link + attribution */}
-        <div className="mt-8 pt-4 border-t border-border/20 flex flex-wrap items-center justify-between gap-3">
+        {/* Sub-page nav row */}
+        <nav
+          aria-label="Sub-pages"
+          className="mt-8 pt-4 border-t border-border/20 flex flex-wrap items-center justify-center gap-x-6 gap-y-2"
+        >
+          {[
+            { href: '/projects', label: '/projects' },
+            { href: '/now', label: '/now' },
+            { href: '/uses', label: '/uses' },
+            { href: '/cv', label: '/cv' },
+            { href: '/api/resume.json', label: '/resume.json' },
+            { href: '/humans.txt', label: '/humans.txt' },
+          ].map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              className="font-mono text-[10px] text-text-tertiary uppercase tracking-[0.2em] hover:text-accent transition-colors"
+            >
+              {l.label}
+            </Link>
+          ))}
+        </nav>
+
+        {/* Live clock + attribution */}
+        <div className="mt-6 pt-4 border-t border-border/20 flex flex-wrap items-center justify-between gap-3">
           <NairobiClock />
-          <Link
-            href="/now"
-            className="font-mono text-[10px] text-text-tertiary uppercase tracking-[0.2em] hover:text-accent transition-colors"
-          >
-            /now · what I&apos;m up to
-          </Link>
           <p className="text-[10px] text-text-tertiary/60 font-mono uppercase tracking-[0.2em]">
             Designed &amp; built by Tati Baraka Shayo · Press <kbd className="px-1 border border-border">⌘K</kbd>
           </p>

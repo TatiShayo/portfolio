@@ -16,7 +16,12 @@ import {
   Terminal as TerminalIcon,
   MessageCircle,
   Star,
+  Globe,
+  Coffee,
+  FileText,
+  FileJson,
 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { navLinks, bio } from '@/lib/content';
 import { iconMap as socialIconMap } from '@/lib/social-icons';
@@ -30,7 +35,7 @@ type Action = {
   hint?: string;
   shortcut?: string;
   icon: React.ComponentType<{ className?: string }>;
-  group: 'Navigate' | 'Actions' | 'Social' | 'Theme';
+  group: 'Navigate' | 'Pages' | 'Actions' | 'Social' | 'Theme';
   perform: () => void;
 };
 
@@ -55,6 +60,7 @@ export default function CommandPalette() {
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const { theme, setTheme } = useTheme();
+  const router = useRouter();
 
   // Cmd+K / Ctrl+K to open. Esc to close.
   useEffect(() => {
@@ -102,6 +108,49 @@ export default function CommandPalette() {
       group: 'Navigate',
       perform: () => scrollTo('#shell'),
     });
+
+    const pages: Action[] = [
+      {
+        id: 'page-projects',
+        label: 'Open all projects',
+        hint: '/projects',
+        icon: Folder,
+        group: 'Pages',
+        perform: () => router.push('/projects'),
+      },
+      {
+        id: 'page-now',
+        label: 'Open /now — current focus',
+        hint: '/now',
+        icon: Coffee,
+        group: 'Pages',
+        perform: () => router.push('/now'),
+      },
+      {
+        id: 'page-uses',
+        label: 'Open /uses — gear & tools',
+        hint: '/uses',
+        icon: Globe,
+        group: 'Pages',
+        perform: () => router.push('/uses'),
+      },
+      {
+        id: 'page-cv',
+        label: 'Open /cv — ATS-friendly resume',
+        hint: '/cv',
+        icon: FileText,
+        group: 'Pages',
+        perform: () => router.push('/cv'),
+      },
+      {
+        id: 'page-resume-json',
+        label: 'Open JSON Resume',
+        hint: '/api/resume.json',
+        icon: FileJson,
+        group: 'Pages',
+        perform: () => window.open('/api/resume.json', '_blank'),
+      },
+    ];
 
     const actionsList: Action[] = [
       {
@@ -198,8 +247,8 @@ export default function CommandPalette() {
              !(theme === 'dark' && a.id === 'theme-dark'),
     );
 
-    return [...nav, ...actionsList, ...social, ...filteredTheme];
-  }, [setTheme, theme]);
+    return [...nav, ...pages, ...actionsList, ...social, ...filteredTheme];
+  }, [router, setTheme, theme]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -216,6 +265,7 @@ export default function CommandPalette() {
   const grouped = useMemo(() => {
     const groups: Record<Action['group'], Action[]> = {
       Navigate: [],
+      Pages: [],
       Actions: [],
       Social: [],
       Theme: [],
@@ -297,7 +347,7 @@ export default function CommandPalette() {
                   No matches. Try &quot;contact&quot;, &quot;cv&quot;, or &quot;theme&quot;.
                 </div>
               ) : (
-                (['Navigate', 'Actions', 'Social', 'Theme'] as const).map((group) => {
+                (['Navigate', 'Pages', 'Actions', 'Social', 'Theme'] as const).map((group) => {
                   const items = grouped[group];
                   if (items.length === 0) return null;
                   return (

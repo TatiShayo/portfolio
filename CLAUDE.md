@@ -14,11 +14,16 @@
   - `providers.tsx` — Theme (system default), SmoothScroll, CustomCursor, CommandPalette, EasterEggs
   - `opengraph-image.tsx` + `twitter-image.tsx` — Edge-runtime OG generator
   - `sitemap.ts` · `robots.ts` · `manifest.ts` (all driven by `lib/site.ts`)
-  - `now/page.tsx` — `/now` snapshot page
+  - `now/page.tsx` — `/now` snapshot
+  - `uses/page.tsx` — `/uses` (uses.tech convention)
+  - `cv/page.tsx` — `/cv` plain-text ATS-friendly resume
+  - `projects/page.tsx` — `/projects` filterable index
+  - `projects/[slug]/page.tsx` — `/projects/<slug>` case-study pages
   - `api/contact/route.ts` — Resend + honeypot + 3-per-min rate limit
-- `components/` — Hero, About, Skills, Projects, Experience, Testimonials, Contact, Nav, Footer, ThemeToggle, SectionHeading, SmoothScroll, ScrollProgress, ScrollToTop, MagneticButton, MobileBottomNav, KeyboardShortcuts, **CommandPalette**, **EasterEggs**, **NairobiClock**, **InteractiveShell**, Terminal, MarqueeTicker, StatsCounter, RadarChart, TiltCard, SpotlightCard, CvModal, CustomCursor, LoadingScreen, StickySection
+  - `api/resume.json/route.ts` — JSON Resume export (jsonresume.org schema)
+- `components/` — Hero, About, Skills, Projects, ProjectsBrowser, TechBadge, Experience, Testimonials, Contact, Nav, Footer, ThemeToggle, SectionHeading (with copy-anchor), SmoothScroll, ScrollProgress, ScrollToTop, MagneticButton, MobileBottomNav, KeyboardShortcuts, **CommandPalette**, **EasterEggs**, **NairobiClock**, **InteractiveShell**, Terminal (v2 — Tab autocomplete, persistent history, neofetch, theme, nav, ls/cat/tree), MarqueeTicker, StatsCounter, RadarChart, TiltCard, SpotlightCard, CvModal, CustomCursor, LoadingScreen, StickySection
 - `lib/`
-  - `content.ts` — bio, skills, projects, experience, socialLinks, navLinks, education
+  - `content.ts` — bio, skills, **projects (rich case-study fields)**, experience, socialLinks, navLinks, education, `getProjectBySlug` / `getRelatedProjects` helpers
   - `site.ts` — `SITE_URL` single source of truth (env: `NEXT_PUBLIC_SITE_URL`)
   - `social-icons.tsx` — shared SVG `iconMap`
 
@@ -50,3 +55,12 @@
 - `/` → focus contact form
 - `Home` / `End` → top / bottom
 - `↑↑↓↓←→←→BA` → Konami confetti
+
+## Terminal commands (#shell section, Terminal.tsx)
+- **SYSTEM**: help · man <cmd> · clear · history · banner · neofetch · date · echo · theme [light|dark|toggle]
+- **INFO**: about · whoami · whois tati · skills · experience · education · contact · social · cv
+- **NAV**: nav · open <section|page> · goto (alias)
+- **FS** (fake): ls · pwd · cat <file> · tree
+- **FUN**: matrix · joke · fortune · weather · sudo hire tati
+- **UX**: Tab autocomplete · ↑↓ for history · Ctrl+L clears
+- History persisted in `localStorage` (key: `tati-terminal-history-v1`, max 50)

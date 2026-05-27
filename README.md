@@ -50,34 +50,42 @@ Set these in **Vercel → Project → Settings → Environment Variables** befor
 
 ```
 app/
-  layout.tsx              # Root layout, metadata, JSON-LD, analytics
-  page.tsx                # Single-page composition
-  fonts.ts                # next/font Google declarations
-  globals.css             # Theme tokens, print styles, reduced-motion
-  providers.tsx           # Theme, smooth scroll, cursor, command palette
-  opengraph-image.tsx     # Dynamic OG image (Edge runtime)
-  twitter-image.tsx       # Reuses OG image for Twitter cards
+  layout.tsx                 # Root layout, metadata, JSON-LD, analytics
+  page.tsx                   # Single-page composition
+  fonts.ts                   # next/font Google declarations
+  globals.css                # Theme tokens, print styles, reduced-motion
+  providers.tsx              # Theme, smooth scroll, cursor, command palette
+  opengraph-image.tsx        # Dynamic OG image (Edge runtime)
+  twitter-image.tsx          # Reuses OG image for Twitter cards
   sitemap.ts · robots.ts · manifest.ts
-  now/page.tsx            # /now — current focus snapshot
-  api/contact/route.ts    # Contact form: Resend + honeypot + rate limit
+  now/page.tsx               # /now — current focus snapshot
+  uses/page.tsx              # /uses — gear & tools (uses.tech convention)
+  cv/page.tsx                # /cv — plain-text ATS-friendly resume
+  projects/page.tsx          # /projects — filterable case-study index
+  projects/[slug]/page.tsx   # /projects/<slug> — full case studies
+  api/contact/route.ts       # Contact form: Resend + honeypot + rate limit
+  api/resume.json/route.ts   # JSON Resume export (jsonresume.org schema)
 
 components/
   Hero · About · Skills · Projects · Experience · Testimonials · Contact
+  ProjectsBrowser · TechBadge       # Used by /projects index
   Nav · Footer · ThemeToggle · MobileBottomNav
   CommandPalette · KeyboardShortcuts · EasterEggs (Konami + console hello)
-  Terminal · InteractiveShell (mounted between Experience & Testimonials)
+  Terminal (v2) · InteractiveShell
   CustomCursor (respects pointer/hover/reduced-motion)
   LoadingScreen (450ms — skipped under reduced-motion)
   MarqueeTicker (pausable + reduced-motion aware)
   StatsCounter · NairobiClock · RadarChart (a11y data table inside)
   MagneticButton · TiltCard · SpotlightCard
-  SectionHeading · ScrollProgress · ScrollToTop · StickySection · SmoothScroll
+  SectionHeading (copy-anchor link on hover)
+  ScrollProgress · ScrollToTop · StickySection · SmoothScroll
   CvModal
 
 lib/
-  content.ts              # All bio/skills/projects/experience data
-  site.ts                 # Single source for SITE_URL
-  social-icons.tsx        # Shared social SVG iconMap
+  content.ts                 # All bio/skills/projects/experience data
+                             # + getProjectBySlug / getRelatedProjects helpers
+  site.ts                    # Single source for SITE_URL
+  social-icons.tsx           # Shared social SVG iconMap
 
 public/
   TATI BARAKA SHAYO CV.pdf
@@ -85,6 +93,33 @@ public/
   humans.txt
   images/tati_portrait.jpg
 ```
+
+## Routes
+
+| Route | Purpose |
+|------|--------|
+| `/` | Main portfolio (hero, about, skills, projects, experience, shell, testimonials, contact) |
+| `/projects` | Filterable index of all case studies with status + tag chips |
+| `/projects/<slug>` | Full case study — problem, approach timeline, outcomes, lessons, stack, related |
+| `/now` | Current focus snapshot (nownownow.com convention) |
+| `/uses` | Daily-driver tools and gear (uses.tech convention) |
+| `/cv` | Plain-text, ATS-friendly resume with print button + PDF/JSON download |
+| `/api/contact` | POST — contact-form delivery via Resend |
+| `/api/resume.json` | GET — JSON Resume (jsonresume.org schema) |
+| `/opengraph-image` · `/twitter-image` | Edge-generated social cards |
+| `/sitemap.xml` · `/robots.txt` · `/manifest.webmanifest` | Standard discoverability |
+| `/humans.txt` | Old-school authorship credits |
+
+## Terminal commands (try the shell on the home page)
+
+Type `help` for the full menu. Highlights:
+- **Info**: `about`, `whoami`, `whois tati`, `skills`, `experience`, `education`, `contact`, `social`, `cv`
+- **Navigation**: `nav`, `open <section|page>` (e.g. `open projects`, `open /uses`)
+- **Filesystem (fake)**: `ls`, `cat about.txt`, `tree`
+- **System**: `neofetch`, `banner`, `theme dark`, `history`, `man <cmd>`
+- **Fun**: `matrix`, `joke`, `fortune`, `weather`, `sudo hire tati`
+- **UX**: Tab autocompletes commands and file/section args · ↑↓ scrolls history · Ctrl+L clears
+- History persists across reloads via `localStorage`.
 
 ---
 

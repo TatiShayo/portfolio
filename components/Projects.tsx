@@ -1,8 +1,9 @@
 'use client';
 
 import { useRef } from 'react';
+import Link from 'next/link';
 import { motion, useInView } from 'framer-motion';
-import { ExternalLink, GitBranch, ArrowUpRight, ArrowRight } from 'lucide-react';
+import { ArrowUpRight, ArrowRight, Star } from 'lucide-react';
 import { projects } from '@/lib/content';
 import SectionHeading from '@/components/SectionHeading';
 import TiltCard from '@/components/TiltCard';
@@ -20,6 +21,20 @@ const itemVariants = {
   }),
 };
 
+const statusTone: Record<string, string> = {
+  live: 'border-accent text-accent',
+  completed: 'border-text-primary text-text-primary',
+  archived: 'border-text-tertiary text-text-tertiary',
+  'in-progress': 'border-accent text-accent',
+};
+
+const statusLabel: Record<string, string> = {
+  live: 'Live',
+  completed: 'Completed',
+  archived: 'Archived',
+  'in-progress': 'In Progress',
+};
+
 export default function Projects() {
   const sectionRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(sectionRef, { once: false, margin: '-100px' });
@@ -32,10 +47,20 @@ export default function Projects() {
           <SectionHeading title="Featured Projects" />
         </div>
 
-        {/* Horizontal scroll hint */}
-        <div className="px-4 max-w-6xl mx-auto mb-6 flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-text-tertiary">
-          <span>Scroll sideways</span>
-          <ArrowRight className="h-3 w-3" />
+        {/* Hint + view-all link */}
+        <div className="px-4 max-w-6xl mx-auto mb-6 flex items-center justify-between gap-4 flex-wrap">
+          <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-text-tertiary">
+            <span>Scroll sideways</span>
+            <ArrowRight className="h-3 w-3" />
+            <span className="hidden sm:inline">· cards link to full case studies</span>
+          </div>
+          <Link
+            href="/projects"
+            className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-text-primary hover:text-accent transition-colors font-bold"
+          >
+            View all projects
+            <ArrowUpRight className="h-3 w-3" />
+          </Link>
         </div>
 
         {/* Horizontal scroll container */}
@@ -43,7 +68,7 @@ export default function Projects() {
           <div className="flex gap-6 px-4 md:px-[max(1rem,calc((100vw-72rem)/2+1rem))]">
             {projects.map((project, index) => (
               <motion.div
-                key={project.title}
+                key={project.slug}
                 custom={index}
                 variants={itemVariants}
                 initial="hidden"
@@ -51,16 +76,22 @@ export default function Projects() {
                 className="shrink-0 w-80 sm:w-96"
               >
                 <TiltCard className="h-full">
-                  <div
-                    className="brutalist-card p-6 h-full flex flex-col justify-between group"
+                  <Link
+                    href={`/projects/${project.slug}`}
+                    className="brutalist-card p-6 h-full flex flex-col justify-between group block"
                     data-cursor="VIEW"
                   >
                     {/* Header */}
                     <div>
                       <div className="flex items-center justify-between pb-3 border-b border-border mb-4">
-                        <span className="font-mono text-[10px] uppercase tracking-widest text-text-tertiary">
-                          Project {String(index + 1).padStart(2, '0')}
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-[10px] uppercase tracking-widest text-text-tertiary">
+                            Project {String(index + 1).padStart(2, '0')}
+                          </span>
+                          {project.featured && (
+                            <Star className="h-3 w-3 text-accent" aria-label="Featured" />
+                          )}
+                        </div>
                         <ArrowUpRight className="h-4 w-4 text-text-tertiary group-hover:text-accent group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
                       </div>
 
@@ -68,12 +99,12 @@ export default function Projects() {
                         {project.title}
                       </h3>
 
-                      <p className="text-xs text-text-secondary leading-relaxed font-sans mb-4">
-                        {project.description}
+                      <p className="text-xs text-text-secondary leading-relaxed font-sans mb-4 line-clamp-4">
+                        {project.tagline}
                       </p>
                     </div>
 
-                    {/* Tags + Links */}
+                    {/* Tags + status */}
                     <div>
                       <div className="flex flex-wrap gap-1.5 mb-4">
                         {project.tags.map((tag) => (
@@ -86,37 +117,18 @@ export default function Projects() {
                         ))}
                       </div>
 
-                      <div className="flex items-center gap-4 pt-3 border-t border-border">
-                        {project.link && project.link !== '#' && (
-                          <a
-                            href={project.link}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="btn-press flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider text-text-primary hover:text-accent transition-colors"
-                          >
-                            <ExternalLink className="h-3 w-3" />
-                            Live Preview
-                          </a>
-                        )}
-                        {project.github && project.github !== '#' && (
-                          <a
-                            href={project.github}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="btn-press flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider text-text-secondary hover:text-text-primary transition-colors"
-                          >
-                            <GitBranch className="h-3 w-3" />
-                            View Source
-                          </a>
-                        )}
-                        {!project.link && !project.github && (
-                          <span className="font-mono text-[10px] uppercase tracking-wider text-text-tertiary/70">
-                            Case study coming soon
-                          </span>
-                        )}
+                      <div className="flex items-center justify-between pt-3 border-t border-border">
+                        <span
+                          className={`font-mono text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 border ${statusTone[project.status]}`}
+                        >
+                          {statusLabel[project.status]}
+                        </span>
+                        <span className="font-mono text-[10px] uppercase tracking-wider text-text-tertiary group-hover:text-accent transition-colors">
+                          Read →
+                        </span>
                       </div>
                     </div>
-                  </div>
+                  </Link>
                 </TiltCard>
               </motion.div>
             ))}

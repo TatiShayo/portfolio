@@ -28,15 +28,17 @@ export default function InteractiveShell() {
           <p className="text-xs sm:text-sm text-text-secondary leading-relaxed font-sans mb-6 text-center">
             An interactive playground in the same shell I live in daily. Type{' '}
             <code className="font-mono text-accent px-1.5 py-0.5 border border-border/40">help</code>{' '}
-            to begin — or try <code className="font-mono text-accent px-1.5 py-0.5 border border-border/40">cv</code>,{' '}
-            <code className="font-mono text-accent px-1.5 py-0.5 border border-border/40">skills</code>, or{' '}
-            <code className="font-mono text-accent px-1.5 py-0.5 border border-border/40">matrix</code>.
+            to begin — or jump to{' '}
+            <code className="font-mono text-accent px-1.5 py-0.5 border border-border/40">neofetch</code>,{' '}
+            <code className="font-mono text-accent px-1.5 py-0.5 border border-border/40">tree</code>,{' '}
+            <code className="font-mono text-accent px-1.5 py-0.5 border border-border/40">theme dark</code>,{' '}
+            <code className="font-mono text-accent px-1.5 py-0.5 border border-border/40">cv</code>.
           </p>
 
           <Terminal />
 
           <p className="mt-4 font-mono text-[9px] uppercase tracking-[0.2em] text-text-tertiary text-center">
-            Tip: arrow keys cycle through your command history.
+            Tip · <kbd className="px-1 border border-border">Tab</kbd> autocompletes · <kbd className="px-1 border border-border">↑↓</kbd> history · <kbd className="px-1 border border-border">Ctrl+L</kbd> clears
           </p>
         </motion.div>
       </section>
