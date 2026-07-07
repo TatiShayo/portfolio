@@ -21,7 +21,7 @@
   - `projects/[slug]/page.tsx` — `/projects/<slug>` case-study pages
   - `api/contact/route.ts` — Resend + honeypot + 3-per-min rate limit
   - `api/resume.json/route.ts` — JSON Resume export (jsonresume.org schema)
-- `components/` — Hero (time-of-day greeting), About, Skills, Projects, ProjectsBrowser, TechBadge, Experience, Testimonials, Contact, Nav, Footer, ThemeToggle, SectionHeading (with copy-anchor), SmoothScroll, ScrollProgress, ScrollToTop, MagneticButton, MobileBottomNav, KeyboardShortcuts, **ShortcutsHelp** (`?` cheat-sheet modal), **JsonLd** (structured-data script tag), **CommandPalette**, **EasterEggs**, **NairobiClock**, **InteractiveShell**, Terminal (v2 — Tab autocomplete, persistent history, neofetch, theme, nav, ls/cat/tree), MarqueeTicker (`direction` prop — dual-row on home), StatsCounter, RadarChart, TiltCard, SpotlightCard, CvModal, CustomCursor, LoadingScreen, StickySection
+- `components/` — Hero (time-of-day greeting), About, Skills, Projects, ProjectsBrowser, TechBadge, Experience, Testimonials, Contact, Nav, Footer, ThemeToggle, SectionHeading (with copy-anchor), SmoothScroll, ScrollProgress, ScrollToTop, MagneticButton, MobileBottomNav, KeyboardShortcuts, **ShortcutsHelp** (`?` cheat-sheet modal), **JsonLd** (structured-data script tag), **CommandPalette**, **EasterEggs**, **NairobiClock**, **InteractiveShell**, Terminal (v3 — pipes, cowsay/top/vim, term-theme, Tab autocomplete, persistent history, neofetch, theme, nav, ls/cat/tree), **ProjectArt** (deterministic seeded SVG art per project — cards + case-study hero), MarqueeTicker (`direction` prop — dual-row on home), StatsCounter, RadarChart, TiltCard, SpotlightCard, CvModal, CustomCursor, LoadingScreen, StickySection
 - `lib/`
   - `content.ts` — bio, skills, **projects (rich case-study fields)**, experience, socialLinks, navLinks, education, `getProjectBySlug` / `getRelatedProjects` helpers
   - `site.ts` — `SITE_URL` single source of truth (env: `NEXT_PUBLIC_SITE_URL`)
@@ -67,10 +67,11 @@ fixed, security/a11y/SEO patches) + prioritized next steps, repo-hygiene
 list, and CV/brand content improvements.
 
 ## Terminal commands (#shell section, Terminal.tsx)
-- **SYSTEM**: help · man <cmd> · clear · history · banner · neofetch · date · echo · theme [light|dark|toggle]
+- **SYSTEM**: help · man <cmd> · clear · history · banner · neofetch · date · echo · theme [light|dark|toggle] · term-theme [default|amber|green|white]
 - **INFO**: about · whoami · whois tati · skills · experience · education · contact · social · cv
 - **NAV**: nav · open <section|page> · goto (alias)
 - **FS** (fake): ls · pwd · cat <file> · tree
-- **FUN**: matrix · joke · fortune · weather · sudo hire tati
-- **UX**: Tab autocomplete · ↑↓ for history · Ctrl+L clears
-- History persisted in `localStorage` (key: `tati-terminal-history-v1`, max 50)
+- **FUN**: matrix · joke · fortune · weather · sudo hire tati · cowsay <text> · top · vim/nano/emacs (gag)
+- **PIPES**: `cmd | grep [-i] <pat> | head [-n N] | tail [-n N] | wc [-l]` — e.g. `skills | grep -i network`
+- **UX**: Tab autocomplete (incl. term-theme args) · ↑↓ for history · Ctrl+L clears
+- History persisted in `localStorage` (`tati-terminal-history-v1`, max 50); terminal theme in `tati-terminal-theme-v1`

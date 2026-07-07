@@ -49,6 +49,21 @@ hygiene, CV/brand improvements, and a prioritized "do next" list.
   mchana / jioni by Nairobi hour; falls back to "Karibu · Welcome" pre-hydration
   and at night.
 
+### Interactivity pass (same day, second batch)
+- **Terminal v3** (`components/Terminal.tsx`):
+  - Pipes — `skills | grep -i network | wc -l` (grep/head/tail/wc filters).
+  - `cowsay <text>`, `top` (fake process list), `vim`/`nano`/`emacs` exit gag.
+  - `term-theme <default|amber|green|white>` — retro phosphor palettes,
+    persisted in `localStorage` (`tati-terminal-theme-v1`), Tab-completable.
+- **Generative project art** (`components/ProjectArt.tsx`) — deterministic
+  seeded SVG per project slug with a motif per category (network graph,
+  document lines, ticket grid, bar chart, browser wireframe). Rendered on
+  featured/regular project cards and as the case-study hero. Partially
+  substitutes for the missing screenshots (ROADMAP §2 P3 idea).
+- **/projects filters** — status chips and multi-select tag chips (sorted by
+  frequency, top 12), AND-combined with category; reset button + smarter
+  empty state (ROADMAP §2 P2).
+
 ---
 
 ## 2 · Remaining from `implementation_plan.md` (blocked on assets)

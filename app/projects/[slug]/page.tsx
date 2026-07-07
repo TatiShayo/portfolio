@@ -9,6 +9,7 @@ import { getProjectBySlug, getProjectSlugs, getRelatedProjects, projectCategorie
 import { SITE_URL } from '@/lib/site';
 import { breadcrumbJsonLd, projectArticleJsonLd } from '@/lib/schema';
 import JsonLd from '@/components/JsonLd';
+import ProjectArt from '@/components/ProjectArt';
 import TechBadge from '@/components/TechBadge';
 
 type Params = Promise<{ slug: string }>;
@@ -70,6 +71,11 @@ export default async function ProjectPage(props: { params: Params }) {
         </nav>
 
         <div className="editorial-rule-double mb-8" />
+
+        {/* Generative hero art — deterministic per slug */}
+        <div className="border border-border mb-8 overflow-hidden bg-bg-card">
+          <ProjectArt seed={project.slug} category={project.category} />
+        </div>
 
         {/* Header */}
         <header className="mb-12">

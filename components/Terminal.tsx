@@ -12,6 +12,94 @@ interface LogLine {
 
 const HISTORY_KEY = 'tati-terminal-history-v1';
 const HISTORY_MAX = 50;
+const TERM_THEME_KEY = 'tati-terminal-theme-v1';
+
+// ── Retro terminal color themes (term-theme command) ──────────────────────
+// 'default' follows the site theme; the rest are classic phosphor palettes.
+const TERM_THEMES: Record<string, { bg: string; fg: string; dim: string }> = {
+  amber: { bg: '#0a0a0a', fg: '#ffb000', dim: '#8a6200' },
+  green: { bg: '#0a0a0a', fg: '#33ff66', dim: '#1a8a3a' },
+  white: { bg: '#0a0a0a', fg: '#f0f0f0', dim: '#8a8a8a' },
+};
+
+// ── Pipe filters: cmd | grep x | head -n 3 | wc -l ────────────────────────
+function applyPipeFilter(text: string, segment: string): string | null {
+  const parts = segment.trim().split(/\s+/);
+  const cmd = parts[0]?.toLowerCase();
+  const lines = text.split('\n');
+
+  switch (cmd) {
+    case 'grep': {
+      const flagI = parts.includes('-i');
+      const pattern = parts.filter((p, i) => i > 0 && p !== '-i').join(' ');
+      if (!pattern) return 'grep: missing pattern';
+      const needle = flagI ? pattern.toLowerCase() : pattern;
+      return lines
+        .filter((l) => (flagI ? l.toLowerCase() : l).includes(needle))
+        .join('\n');
+    }
+    case 'head': {
+      const n = Number(parts[parts.indexOf('-n') + 1] || parts[1]) || 10;
+      return lines.slice(0, n).join('\n');
+    }
+    case 'tail': {
+      const n = Number(parts[parts.indexOf('-n') + 1] || parts[1]) || 10;
+      return lines.slice(-n).join('\n');
+    }
+    case 'wc': {
+      if (parts.includes('-l')) return String(lines.length);
+      const words = text.split(/\s+/).filter(Boolean).length;
+      return `${lines.length} lines · ${words} words · ${text.length} chars`;
+    }
+    default:
+      return null; // unknown filter
+  }
+}
+
+// ── cowsay: word-wrapped speech bubble + classic cow ───────────────────────
+function cowsay(text: string): string {
+  const words = text.split(/\s+/).filter(Boolean);
+  const width = 38;
+  const rows: string[] = [];
+  let cur = '';
+  words.forEach((w) => {
+    if ((cur + ' ' + w).trim().length > width) {
+      rows.push(cur.trim());
+      cur = w;
+    } else {
+      cur = (cur + ' ' + w).trim();
+    }
+  });
+  if (cur) rows.push(cur);
+  const max = Math.max(...rows.map((r) => r.length));
+  const top = ' ' + '_'.repeat(max + 2);
+  const bottom = ' ' + '-'.repeat(max + 2);
+  const body = rows
+    .map((r, i) => {
+      const pad = r.padEnd(max);
+      if (rows.length === 1) return `< ${pad} >`;
+      if (i === 0) return `/ ${pad} \\`;
+      if (i === rows.length - 1) return `\\ ${pad} /`;
+      return `| ${pad} |`;
+    })
+    .join('\n');
+  return `${top}\n${body}\n${bottom}
+        \\   ^__^
+         \\  (oo)\\_______
+            (__)\\       )\\/\\
+                ||----w |
+                ||     ||`;
+}
+
+const TOP_OUTPUT = `  PID  COMMAND              %CPU  %MEM
+    1  tati-os              12.0   4.2
+   42  coffee-daemon        73.1   9.8
+  101  learning.exe         64.5  22.0
+  256  ccna-refresher        8.8   6.1
+  404  imposter-syndrome     0.0   0.0  (killed)
+  512  research-writer      21.4  11.3
+  777  problem-solver       33.7   8.4
+ 1024  hire-tati-listener    1.2   0.4  LISTENING :4254`;
 
 // ── Static fake filesystem for ls/cat/tree ────────────────────────────────
 const FS: Record<string, string> = {
@@ -84,6 +172,7 @@ const COMMANDS: CommandSpec[] = [
   { name: 'date', synopsis: 'current Nairobi time (EAT)', group: 'system' },
   { name: 'echo', synopsis: 'echo <text> — print what you type', group: 'system' },
   { name: 'theme', synopsis: 'theme <light|dark|toggle> — switch theme', group: 'system' },
+  { name: 'term-theme', synopsis: 'term-theme <default|amber|green|white> — retro shell colors', group: 'system' },
 
   { name: 'about', synopsis: 'biography summary', group: 'info' },
   { name: 'whoami', synopsis: 'identity check', group: 'info' },
@@ -109,6 +198,9 @@ const COMMANDS: CommandSpec[] = [
   { name: 'fortune', synopsis: 'random programming wisdom', group: 'fun' },
   { name: 'weather', synopsis: 'weather in Nairobi (best-effort)', group: 'fun' },
   { name: 'sudo', synopsis: 'try `sudo hire tati`', group: 'fun' },
+  { name: 'cowsay', synopsis: 'cowsay <text> — a cow says it', group: 'fun' },
+  { name: 'top', synopsis: 'show running processes', group: 'fun' },
+  { name: 'vim', synopsis: 'open the editor (good luck exiting)', group: 'fun' },
 ];
 
 const COMMAND_NAMES = COMMANDS.map((c) => c.name);
@@ -133,6 +225,7 @@ export default function Terminal() {
   const [historyIdx, setHistoryIdx] = useState<number>(-1);
   const [isMatrixActive, setIsMatrixActive] = useState(false);
   const [booted, setBooted] = useState(false);
+  const [termTheme, setTermTheme] = useState<string>('default');
 
   const terminalEndRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -145,6 +238,10 @@ export default function Terminal() {
     try {
       const raw = localStorage.getItem(HISTORY_KEY);
       if (raw) setPastInputs(JSON.parse(raw).slice(-HISTORY_MAX));
+      const savedTheme = localStorage.getItem(TERM_THEME_KEY);
+      if (savedTheme && (savedTheme === 'default' || TERM_THEMES[savedTheme])) {
+        setTermTheme(savedTheme);
+      }
     } catch { /* ignore */ }
 
     // Boot lines, slowly typed
@@ -243,7 +340,8 @@ export default function Terminal() {
       ['info', 'nav', 'fs', 'fun', 'system'] as CommandSpec['group'][]
     )
       .map((g) => `${labels[g]}\n${groups[g].join('\n')}`)
-      .join('\n\n');
+      .join('\n\n') +
+      '\n\nPIPES\n  cmd | grep [-i] <pat> | head [-n N] | tail [-n N] | wc [-l]\n  e.g. `skills | grep -i network`';
   }, []);
 
   // ── Neofetch renderer ─────────────────────────────────────────────────
@@ -295,14 +393,16 @@ export default function Terminal() {
       }
       return;
     }
-    // Second-arg autocomplete for `open`, `goto`, `cat`, `man`
-    if (parts.length === 2 && ['open', 'goto', 'cat', 'man'].includes(first)) {
+    // Second-arg autocomplete for `open`, `goto`, `cat`, `man`, `term-theme`
+    if (parts.length === 2 && ['open', 'goto', 'cat', 'man', 'term-theme'].includes(first)) {
       const prefix = parts[1].toLowerCase();
       const candidates =
         first === 'open' || first === 'goto'
           ? [...SECTIONS.map((s) => s.name), ...PAGES]
           : first === 'cat'
           ? Object.keys(FS)
+          : first === 'term-theme'
+          ? ['default', ...Object.keys(TERM_THEMES)]
           : COMMAND_NAMES;
       const matches = candidates.filter((c) => c.toLowerCase().startsWith(prefix));
       if (matches.length === 1) {
@@ -515,6 +615,46 @@ export default function Terminal() {
           break;
         }
 
+        case 'term-theme': {
+          const arg = parts[1]?.toLowerCase();
+          if (arg === 'default' || (arg && TERM_THEMES[arg])) {
+            setTermTheme(arg);
+            try { localStorage.setItem(TERM_THEME_KEY, arg); } catch { /* ignore */ }
+            lines.push({ text: `Terminal theme → ${arg}`, type: 'success' });
+          } else {
+            lines.push({
+              text: `Usage: term-theme <default|${Object.keys(TERM_THEMES).join('|')}>`,
+              type: 'error',
+            });
+          }
+          break;
+        }
+
+        case 'cowsay': {
+          const msg = parts.slice(1).join(' ') || 'Moo. Try: cowsay hire tati';
+          lines.push({ text: cowsay(msg), type: 'output' });
+          break;
+        }
+
+        case 'top':
+          lines.push({ text: TOP_OUTPUT, type: 'output' });
+          break;
+
+        case 'vim':
+        case 'nano':
+        case 'emacs': {
+          const file = parts[1] || 'untitled.txt';
+          lines.push({
+            text:
+              `Opening ${file} in ${main}...\n` +
+              `E37: No write since last change\n` +
+              `E162: This is a portfolio, not a real editor.\n` +
+              `:q!  ← that's how you'd leave. You're already out. You're welcome.`,
+            type: 'output',
+          });
+          break;
+        }
+
         case 'ls':
           lines.push({
             text: Object.keys(FS).join('  ') + '  /projects/  /sections/',
@@ -626,7 +766,37 @@ export default function Terminal() {
     const raw = inputVal.trim();
     if (!raw) return;
 
-    const result = runCommand(raw);
+    // Pipes: run the first command, then filter its output through
+    // grep/head/tail/wc segments, e.g. `skills | grep -i network | wc -l`.
+    let result: LogLine[];
+    if (raw.includes('|')) {
+      const segments = raw.split('|').map((s) => s.trim()).filter(Boolean);
+      result = runCommand(segments[0]);
+      if (!(result.length === 1 && result[0].text === '__CLEAR__')) {
+        let text = result
+          .filter((l) => l.type !== 'error')
+          .map((l) => l.text)
+          .join('\n');
+        let failed = false;
+        for (const seg of segments.slice(1)) {
+          const filtered = applyPipeFilter(text, seg);
+          if (filtered === null) {
+            result = [{
+              text: `Unknown pipe filter: "${seg.split(/\s+/)[0]}". Supported: grep, head, tail, wc.`,
+              type: 'error',
+            }];
+            failed = true;
+            break;
+          }
+          text = filtered;
+        }
+        if (!failed) {
+          result = [{ text: text || '(no matches)', type: 'output' }];
+        }
+      }
+    } else {
+      result = runCommand(raw);
+    }
 
     // `clear` short-circuits
     if (result.length === 1 && result[0].text === '__CLEAR__') {
@@ -682,6 +852,8 @@ export default function Terminal() {
     }
   };
 
+  const retro = termTheme !== 'default' ? TERM_THEMES[termTheme] : null;
+
   return (
     <div
       onClick={focusInput}
@@ -704,8 +876,11 @@ export default function Terminal() {
         </div>
       </div>
 
-      {/* Body */}
-      <div className="flex-1 p-3 overflow-y-auto relative bg-bg-primary select-text scrollbar-hide">
+      {/* Body — retro phosphor palette overrides the site theme when active */}
+      <div
+        className="flex-1 p-3 overflow-y-auto relative bg-bg-primary select-text scrollbar-hide"
+        style={retro ? { backgroundColor: retro.bg } : undefined}
+      >
         {isMatrixActive && (
           <canvas
             ref={canvasRef}
@@ -719,16 +894,32 @@ export default function Terminal() {
             <div
               key={idx}
               className={`whitespace-pre-wrap ${
-                line.type === 'input'
+                line.type === 'success' ? 'font-bold' : ''
+              } ${
+                retro
+                  ? ''
+                  : line.type === 'input'
                   ? 'text-text-primary'
                   : line.type === 'system'
                   ? 'text-text-tertiary'
                   : line.type === 'success'
-                  ? 'text-accent font-bold'
+                  ? 'text-accent'
                   : line.type === 'error'
                   ? 'text-red-500'
                   : 'text-text-secondary'
               }`}
+              style={
+                retro
+                  ? {
+                      color:
+                        line.type === 'error'
+                          ? '#ff5555'
+                          : line.type === 'system'
+                          ? retro.dim
+                          : retro.fg,
+                    }
+                  : undefined
+              }
             >
               {line.text}
             </div>
@@ -744,15 +935,22 @@ export default function Terminal() {
       <form
         onSubmit={handleCommandSubmit}
         className="flex items-center gap-2 px-3 py-2 border-t border-border bg-bg-primary"
+        style={retro ? { backgroundColor: retro.bg } : undefined}
       >
         <Square className="h-2 w-2 text-accent fill-accent" aria-hidden="true" />
-        <span className="text-accent select-none whitespace-nowrap">guest@tati:~$</span>
+        <span
+          className="text-accent select-none whitespace-nowrap"
+          style={retro ? { color: retro.fg } : undefined}
+        >
+          guest@tati:~$
+        </span>
         <input
           ref={inputRef}
           type="text"
           value={inputVal}
           onChange={(e) => setInputVal(e.target.value)}
           onKeyDown={handleKeyDown}
+          style={retro ? { color: retro.fg, caretColor: retro.fg } : undefined}
           className="flex-1 min-w-0 bg-transparent border-none outline-none text-text-primary caret-accent placeholder:text-text-tertiary/50 p-0 font-mono text-xs"
           autoComplete="off"
           autoCorrect="off"
