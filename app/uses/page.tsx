@@ -5,6 +5,8 @@ import {
   Code, Terminal as TerminalIcon, Globe, Box, Wifi, Lock,
 } from 'lucide-react';
 import { SITE_URL } from '@/lib/site';
+import { breadcrumbJsonLd } from '@/lib/schema';
+import JsonLd from '@/components/JsonLd';
 
 export const metadata: Metadata = {
   title: '/uses — gear, software, and daily-driver tools',
@@ -107,6 +109,12 @@ const groups: Group[] = [
 export default function UsesPage() {
   return (
     <main className="min-h-screen pt-24 pb-16 px-4">
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: 'Home', path: '' },
+          { name: 'Uses', path: '/uses' },
+        ])}
+      />
       <div className="max-w-3xl mx-auto">
         <Link
           href="/"

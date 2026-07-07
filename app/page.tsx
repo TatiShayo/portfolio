@@ -25,6 +25,16 @@ const marqueeItems = [
   'Available for Work',
 ];
 
+// Second row scrolls the opposite way — services / capabilities.
+const marqueeItemsAlt = [
+  'IT Support',
+  'Network Admin',
+  'Research & Writing',
+  'Cisco CCNA',
+  'Technical Documentation',
+  'Problem Solver',
+];
+
 export default function Home() {
   return (
     <motion.main
@@ -36,6 +46,7 @@ export default function Home() {
     >
       <Hero />
       <MarqueeTicker items={marqueeItems} speed={25} />
+      <MarqueeTicker items={marqueeItemsAlt} speed={32} direction="right" className="border-t-0" />
       <StatsCounter />
       <About />
       <Skills />

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { bio, skills, experience, education, projects } from '@/lib/content';
+import { SITE_URL } from '@/lib/site';
 
 /**
  * Serves Tati's CV as a JSON Resume document
@@ -24,7 +25,7 @@ export function GET() {
       label: bio.tagline,
       email: bio.email,
       phone: bio.phoneE164,
-      url: 'https://tatibaraka.vercel.app',
+      url: SITE_URL,
       summary: bio.summary,
       location: {
         city: 'Nairobi',
@@ -69,7 +70,7 @@ export function GET() {
       name: p.title,
       description: p.tagline,
       keywords: p.tags,
-      url: `https://tatibaraka.vercel.app/projects/${p.slug}`,
+      url: `${SITE_URL}/projects/${p.slug}`,
       roles: [p.role],
       highlights: p.outcomes.map((o) => `${o.metric}: ${o.detail}`),
     })),
@@ -78,7 +79,7 @@ export function GET() {
       { language: 'Swahili', fluency: 'Native or bilingual' },
     ],
     meta: {
-      canonical: 'https://tatibaraka.vercel.app/api/resume.json',
+      canonical: `${SITE_URL}/api/resume.json`,
       version: '1.0.0',
       lastModified: new Date().toISOString(),
     },

@@ -21,10 +21,11 @@
   - `projects/[slug]/page.tsx` — `/projects/<slug>` case-study pages
   - `api/contact/route.ts` — Resend + honeypot + 3-per-min rate limit
   - `api/resume.json/route.ts` — JSON Resume export (jsonresume.org schema)
-- `components/` — Hero, About, Skills, Projects, ProjectsBrowser, TechBadge, Experience, Testimonials, Contact, Nav, Footer, ThemeToggle, SectionHeading (with copy-anchor), SmoothScroll, ScrollProgress, ScrollToTop, MagneticButton, MobileBottomNav, KeyboardShortcuts, **CommandPalette**, **EasterEggs**, **NairobiClock**, **InteractiveShell**, Terminal (v2 — Tab autocomplete, persistent history, neofetch, theme, nav, ls/cat/tree), MarqueeTicker, StatsCounter, RadarChart, TiltCard, SpotlightCard, CvModal, CustomCursor, LoadingScreen, StickySection
+- `components/` — Hero (time-of-day greeting), About, Skills, Projects, ProjectsBrowser, TechBadge, Experience, Testimonials, Contact, Nav, Footer, ThemeToggle, SectionHeading (with copy-anchor), SmoothScroll, ScrollProgress, ScrollToTop, MagneticButton, MobileBottomNav, KeyboardShortcuts, **ShortcutsHelp** (`?` cheat-sheet modal), **JsonLd** (structured-data script tag), **CommandPalette**, **EasterEggs**, **NairobiClock**, **InteractiveShell**, Terminal (v2 — Tab autocomplete, persistent history, neofetch, theme, nav, ls/cat/tree), MarqueeTicker (`direction` prop — dual-row on home), StatsCounter, RadarChart, TiltCard, SpotlightCard, CvModal, CustomCursor, LoadingScreen, StickySection
 - `lib/`
   - `content.ts` — bio, skills, **projects (rich case-study fields)**, experience, socialLinks, navLinks, education, `getProjectBySlug` / `getRelatedProjects` helpers
   - `site.ts` — `SITE_URL` single source of truth (env: `NEXT_PUBLIC_SITE_URL`)
+  - `schema.ts` — JSON-LD builders (BreadcrumbList, Article, CollectionPage) rendered via `components/JsonLd.tsx` on all sub-pages
   - `social-icons.tsx` — shared SVG `iconMap`
 
 ## Design tokens (globals.css @theme)
@@ -51,8 +52,9 @@
 
 ## Keyboard
 - `⌘K` / `Ctrl+K` → Command palette
-- `1`–`6` → jump to sections
+- `1`–`6` → jump to sections (plain keys only — modifier combos are left to the browser)
 - `/` → focus contact form
+- `?` → keyboard-shortcuts cheat sheet (ShortcutsHelp)
 - `Home` / `End` → top / bottom
 - `↑↑↓↓←→←→BA` → Konami confetti
 
@@ -60,6 +62,9 @@
 See [ROADMAP.md](./ROADMAP.md) — categorized backlog of every improvement
 considered but not yet shipped, with priority/effort estimates and enough
 spec for a fresh AI agent to pick up any item cold.
+See [IMPROVEMENTS.md](./IMPROVEMENTS.md) — 2026-07-07 audit record (bugs
+fixed, security/a11y/SEO patches) + prioritized next steps, repo-hygiene
+list, and CV/brand content improvements.
 
 ## Terminal commands (#shell section, Terminal.tsx)
 - **SYSTEM**: help · man <cmd> · clear · history · banner · neofetch · date · echo · theme [light|dark|toggle]

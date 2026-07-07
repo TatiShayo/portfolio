@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, Calendar, MapPin, Coffee, BookOpen, Wrench } from 'lucide-react';
 import { SITE_URL } from '@/lib/site';
+import { breadcrumbJsonLd } from '@/lib/schema';
+import JsonLd from '@/components/JsonLd';
 
 export const metadata: Metadata = {
   title: '/now — Tati Baraka Shayo',
@@ -52,6 +54,12 @@ const sections = [
 export default function NowPage() {
   return (
     <main className="min-h-screen pt-24 pb-16 px-4">
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: 'Home', path: '' },
+          { name: 'Now', path: '/now' },
+        ])}
+      />
       <div className="max-w-3xl mx-auto">
         <Link
           href="/"

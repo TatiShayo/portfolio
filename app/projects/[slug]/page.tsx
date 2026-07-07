@@ -7,6 +7,8 @@ import {
 } from 'lucide-react';
 import { getProjectBySlug, getProjectSlugs, getRelatedProjects, projectCategories } from '@/lib/content';
 import { SITE_URL } from '@/lib/site';
+import { breadcrumbJsonLd, projectArticleJsonLd } from '@/lib/schema';
+import JsonLd from '@/components/JsonLd';
 import TechBadge from '@/components/TechBadge';
 
 type Params = Promise<{ slug: string }>;
@@ -49,6 +51,14 @@ export default async function ProjectPage(props: { params: Params }) {
 
   return (
     <main className="min-h-screen pt-24 pb-16 px-4">
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: 'Home', path: '' },
+          { name: 'Projects', path: '/projects' },
+          { name: project.title, path: `/projects/${slug}` },
+        ])}
+      />
+      <JsonLd data={projectArticleJsonLd(project)} />
       <article className="max-w-3xl mx-auto">
         {/* Breadcrumb */}
         <nav className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-text-tertiary mb-8" aria-label="Breadcrumb">

@@ -148,7 +148,7 @@ export default function CommandPalette() {
         hint: '/api/resume.json',
         icon: FileJson,
         group: 'Pages',
-        perform: () => window.open('/api/resume.json', '_blank'),
+        perform: () => window.open('/api/resume.json', '_blank', 'noopener,noreferrer'),
       },
     ];
 
@@ -182,7 +182,7 @@ export default function CommandPalette() {
         hint: bio.phone,
         icon: MessageCircle,
         group: 'Actions',
-        perform: () => window.open('https://wa.me/254110018700', '_blank'),
+        perform: () => window.open('https://wa.me/254110018700', '_blank', 'noopener,noreferrer'),
       },
       {
         id: 'matrix',
@@ -212,7 +212,7 @@ export default function CommandPalette() {
         hint: 'github.com/tatibaraka',
         icon: GithubIcon,
         group: 'Social',
-        perform: () => window.open('https://github.com/tatibaraka', '_blank'),
+        perform: () => window.open('https://github.com/tatibaraka', '_blank', 'noopener,noreferrer'),
       },
       {
         id: 'linkedin',
@@ -220,7 +220,7 @@ export default function CommandPalette() {
         hint: 'linkedin.com/in/tatibaraka',
         icon: LinkedinIcon,
         group: 'Social',
-        perform: () => window.open('https://linkedin.com/in/tatibaraka', '_blank'),
+        perform: () => window.open('https://linkedin.com/in/tatibaraka', '_blank', 'noopener,noreferrer'),
       },
     ];
 

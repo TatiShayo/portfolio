@@ -11,6 +11,7 @@ import CustomCursor from '@/components/CustomCursor';
 import LoadingScreen from '@/components/LoadingScreen';
 import StickySection from '@/components/StickySection';
 import KeyboardShortcuts from '@/components/KeyboardShortcuts';
+import ShortcutsHelp from '@/components/ShortcutsHelp';
 import MobileBottomNav from '@/components/MobileBottomNav';
 import CommandPalette from '@/components/CommandPalette';
 import EasterEggs from '@/components/EasterEggs';
@@ -23,6 +24,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       <ScrollProgress />
       <StickySection />
       <KeyboardShortcuts />
+      <ShortcutsHelp />
       <CommandPalette />
       <EasterEggs />
       <SmoothScroll>

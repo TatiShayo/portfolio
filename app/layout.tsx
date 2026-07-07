@@ -133,9 +133,8 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link rel="preload" as="image" href="/images/tati_portrait.jpg" fetchPriority="high" />
+        {/* Fonts are self-hosted via next/font; the portrait is preloaded by
+            next/image's `priority` — no manual preconnect/preload needed. */}
         <script
           id="jsonld-data"
           suppressHydrationWarning

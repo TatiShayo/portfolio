@@ -7,20 +7,24 @@ import { Pause, Play } from 'lucide-react';
 interface MarqueeTickerProps {
   items: string[];
   speed?: number;
+  /** 'left' (default) scrolls RTL; 'right' scrolls LTR — pair two rows in opposite directions. */
+  direction?: 'left' | 'right';
+  className?: string;
 }
 
-export default function MarqueeTicker({ items, speed = 35 }: MarqueeTickerProps) {
+export default function MarqueeTicker({ items, speed = 35, direction = 'left', className = '' }: MarqueeTickerProps) {
   const repeated = [...items, ...items];
   const prefersReducedMotion = useReducedMotion();
   const [paused, setPaused] = useState(false);
 
   const animate = !prefersReducedMotion && !paused;
+  const track = direction === 'left' ? ['0%', '-50%'] : ['-50%', '0%'];
 
   return (
-    <div className="w-full overflow-hidden border-y border-border py-2.5 select-none relative group">
+    <div className={`w-full overflow-hidden border-y border-border py-2.5 select-none relative group ${className}`}>
       <motion.div
         className="flex whitespace-nowrap gap-0"
-        animate={animate ? { x: ['0%', '-50%'] } : { x: '0%' }}
+        animate={animate ? { x: track } : { x: track[0] }}
         transition={
           animate
             ? { x: { repeat: Infinity, repeatType: 'loop', duration: speed, ease: 'linear' } }

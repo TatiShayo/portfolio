@@ -8,7 +8,12 @@ export default function KeyboardShortcuts() {
     const handleKeyDown = (e: KeyboardEvent) => {
       // Don't trigger when typing in inputs
       const target = e.target as HTMLElement;
-      if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable) {
+      if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable) {
+        return;
+      }
+
+      // Leave browser/OS shortcuts alone (Ctrl+1 switches tabs, etc.)
+      if (e.ctrlKey || e.metaKey || e.altKey) {
         return;
       }
 

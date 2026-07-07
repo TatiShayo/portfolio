@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, Download, FileJson } from 'lucide-react';
 import { bio, skills, experience, education } from '@/lib/content';
+import { breadcrumbJsonLd } from '@/lib/schema';
+import JsonLd from '@/components/JsonLd';
 import PrintButton from '@/components/PrintButton';
 
 export const metadata: Metadata = {
@@ -18,6 +20,12 @@ const softSkills = skills.filter((s) => s.category === 'soft');
 export default function CvPage() {
   return (
     <main className="min-h-screen pt-24 pb-16 px-4 bg-bg-primary">
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: 'Home', path: '' },
+          { name: 'CV', path: '/cv' },
+        ])}
+      />
       <div className="max-w-3xl mx-auto">
         {/* Tools row — hidden on print */}
         <div className="no-print flex items-center justify-between gap-3 mb-6">

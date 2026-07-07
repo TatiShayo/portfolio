@@ -46,8 +46,25 @@ const charVariants = {
   }),
 };
 
+// Time-of-day greeting (Nairobi time). Resolved after hydration to avoid
+// SSR/CSR mismatch — 'Karibu · Welcome' is the pre-hydration default.
+function nairobiGreeting(): { sw: string; en: string } {
+  const hour = Number(
+    new Date().toLocaleString('en-GB', {
+      timeZone: 'Africa/Nairobi',
+      hour: '2-digit',
+      hour12: false,
+    })
+  );
+  if (hour >= 5 && hour < 12) return { sw: 'Habari ya asubuhi', en: 'Good morning' };
+  if (hour >= 12 && hour < 17) return { sw: 'Habari ya mchana', en: 'Good afternoon' };
+  if (hour >= 17 && hour < 21) return { sw: 'Habari ya jioni', en: 'Good evening' };
+  return { sw: 'Karibu', en: 'Welcome' };
+}
+
 export default function Hero() {
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [greeting, setGreeting] = useState({ sw: 'Karibu', en: 'Welcome' });
   const [cvOpen, setCvOpen] = useState(false);
   const typedRef = useRef<HTMLSpanElement>(null);
   const typedInstanceRef = useRef<Typed | null>(null);
@@ -61,6 +78,7 @@ export default function Hero() {
 
   useEffect(() => {
     setPrefersReducedMotion(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    setGreeting(nairobiGreeting());
   }, []);
 
   useEffect(() => {
@@ -126,7 +144,7 @@ export default function Hero() {
             <div className="editorial-rule-double" />
             <div className="flex flex-wrap items-center justify-between gap-3 pt-3 font-mono text-[10px] uppercase tracking-widest text-text-tertiary">
               <span>
-                <span className="text-accent">Karibu</span> · Welcome
+                <span className="text-accent">{greeting.sw}</span> · {greeting.en}
               </span>
               <NairobiClock />
             </div>
