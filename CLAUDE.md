@@ -3,7 +3,7 @@
 ## Project
 - Next.js 15 + Tailwind v4 + Framer Motion + TypeScript
 - Editorial / brutalist theme — light default (`#faf8f5`), dark via `next-themes`
-- Emerald accent (`#10b981` light / `#34d399` dark)
+- Emerald accent (`#047857` light — AA as text on paper / `#34d399` dark); warm stone ink scale in light theme; `--selection-fg` per theme
 - Dependencies: `framer-motion`, `lenis`, `lucide-react`, `next-themes`, `resend`, `typed.js`, `@vercel/speed-insights`, `@vercel/analytics`
 
 ## Structure

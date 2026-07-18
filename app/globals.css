@@ -19,27 +19,31 @@
   --font-handwritten: var(--font-caveat), cursive;
 }
 
-/* ── Light Editorial Theme (Default) ── */
+/* ── Light Editorial Theme (Default) ──
+   Color temperature: the paper background is warm, so the ink scale is
+   warm too (stone, not neutral gray) — mixed temperatures read as grime.
+   Accent is emerald-700: 5.2:1 as text on paper (emerald-600 was 3.6:1,
+   failing WCAG AA for the small mono labels that use it). */
 :root {
   --theme-bg-primary: #faf8f5;
   --theme-bg-secondary: #f0ece6;
   --theme-bg-card: #ffffff;
   --theme-bg-elevated: #ffffff;
-  --theme-text-primary: #111111;
-  --theme-text-secondary: #555555;
-  /* ≥4.5:1 on #faf8f5 — WCAG AA for the small mono labels that use it */
-  --theme-text-tertiary: #6b6b6b;
-  --theme-accent: #059669;
-  --theme-accent-hover: #047857;
-  --theme-border: #111111;
+  --theme-text-primary: #1c1917;
+  --theme-text-secondary: #57534e;
+  --theme-text-tertiary: #6e6862; /* ≥4.5:1 on paper, still clearly tertiary */
+  --theme-accent: #047857;
+  --theme-accent-hover: #065f46;
+  --theme-border: #1c1917;
+  --selection-fg: #ffffff;
 }
 
 /* ── Dark Editorial Theme ── */
 html.dark {
   --theme-bg-primary: #0c0c0c;
   --theme-bg-secondary: #151515;
-  --theme-bg-card: #131313;
-  --theme-bg-elevated: #1a1a1a;
+  --theme-bg-card: #141414; /* one step above bg so cards read as surfaces */
+  --theme-bg-elevated: #1c1c1c;
   --theme-text-primary: #e8e8e8;
   --theme-text-secondary: #999999;
   /* ≥4.5:1 on #0c0c0c while staying dimmer than secondary (#999) */
@@ -47,23 +51,43 @@ html.dark {
   --theme-accent: #34d399;
   --theme-accent-hover: #10b981;
   --theme-border: #333333;
+  --selection-fg: #0c0c0c; /* dark ink on mint — white was ~1.8:1, illegible */
 }
 
 /* ── Selection ── */
 ::selection {
   background: var(--color-accent);
-  color: #ffffff;
+  color: var(--selection-fg);
 }
 
 /* ── Base Styles ── */
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;
+  scrollbar-gutter: stable; /* no layout shift between short and long pages */
   font-feature-settings: "cv01", "ss03";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  accent-color: var(--color-accent); /* native checkboxes/radios/progress match brand */
+}
+
+/* Firefox-only scrollbar colors — guarded so Chromium keeps the
+   ::-webkit-scrollbar styling below (scrollbar-color would override it). */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-color: var(--color-text-tertiary) var(--color-bg-primary);
+  }
+}
+
+/* Editorial typography: no orphan words in headings, better rag in prose */
+h1, h2, h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
 }
 
 /* Section anchors clear the sticky nav */
@@ -205,6 +229,21 @@ body::before {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border-width: 0;
+}
+
+/* ── High contrast preference ── */
+@media (prefers-contrast: more) {
+  :root {
+    --theme-text-secondary: #292524;
+    --theme-text-tertiary: #44403c;
+  }
+  html.dark {
+    --theme-text-secondary: #d6d3d1;
+    --theme-text-tertiary: #a8a29e;
+  }
+  .editorial-rule-thin {
+    opacity: 1;
+  }
 }
 
 /* ── Reduced motion ── */

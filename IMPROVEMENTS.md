@@ -49,6 +49,31 @@ hygiene, CV/brand improvements, and a prioritized "do next" list.
   mchana / jioni by Nairobi hour; falls back to "Karibu · Welcome" pre-hydration
   and at night.
 
+### Design refinement pass (same day, third batch)
+
+Judgment call: the editorial/brutalist identity is strong — refined it rather
+than redesigning. Backup of the pre-refinement design: branch
+`backup/design-v3` + tag `v3-pre-refine`.
+
+- **Color temperature harmony (light theme)** — warm paper background now
+  pairs with a warm stone ink scale (`#1c1917` / `#57534e` / `#6e6862`)
+  instead of pure neutral grays; mixed temperatures read as grime.
+- **Accent now passes WCAG AA as text** — light accent moved emerald-600 →
+  emerald-700 (`#059669` → `#047857`): 3.6:1 → 5.2:1 on paper. Hover →
+  emerald-800. Manifest `theme_color` updated to match.
+- **Dark selection contrast fixed** — white-on-mint was ~1.8:1; selection
+  ink is now per-theme via `--selection-fg` (dark ink on mint in dark mode).
+- **Dark card elevation** — card `#131313` → `#141414`, elevated → `#1c1c1c`
+  so surfaces separate from the page without leaning on borders alone.
+- **Craft details** — `scrollbar-gutter: stable` (no layout shift),
+  Firefox `scrollbar-color` (guarded so Chromium keeps webkit styling),
+  `accent-color` for native form controls, `-webkit-tap-highlight-color`
+  removal, `text-wrap: balance` on headings / `pretty` on prose,
+  `prefers-contrast: more` overrides for both themes.
+- Verified already present (no work needed): Nav scrollspy with animated
+  indicator, branded 404 with terminal block, error boundary with
+  reset + digest, `app/loading.tsx`.
+
 ### Interactivity pass (same day, second batch)
 - **Terminal v3** (`components/Terminal.tsx`):
   - Pipes — `skills | grep -i network | wc -l` (grep/head/tail/wc filters).
