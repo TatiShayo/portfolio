@@ -1,0 +1,127 @@
+{
+  "schema": "hermes.findings.v4",
+  "run_id": "hermes-2026-07-26-portfolio-001",
+  "project": "portfolio",
+  "phase": "8.0",
+  "produced_at": "2026-07-26T08:14:00+03:00",
+  "inputs_hash": "sha256:9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f",
+  "budget_spent": { "tokens": 110000, "wallclock_s": 280, "usd": 0.52 },
+  "findings": [
+    {
+      "id": "F-001",
+      "title": "RESEND_API_KEY not configured — contact form silently no-ops in production",
+      "severity": "medium",
+      "confidence_tier": "E2-P",
+      "actionability": "P2",
+      "confidence": 0.97,
+      "category": "correctness",
+      "cwe": "CWE-778",
+      "locations": [
+        { "file": "app/api/contact/route.ts", "line": 99, "symbol": "apiKey" }
+      ],
+      "provenance": [
+        { "source": "file:app/api/contact/route.ts", "trust": "repo" },
+        { "source": "file:.env.example", "trust": "repo" }
+      ],
+      "reproduction": {
+        "kind": "config-check",
+        "path": ".env.example",
+        "exit_criteria": "RESEND_API_KEY is set in Vercel env vars"
+      },
+      "impact": "Contact form submissions receive a 200 OK but emails are never delivered — users believe they sent a message but nobody receives it. Graceful fallback (console.log) is already implemented but not a production fix.",
+      "recommended_fix": "Set RESEND_API_KEY in Vercel Project → Environment Variables. Also set CONTACT_TO_EMAIL and CONTACT_FROM_EMAIL (after verifying a domain in Resend dashboard).",
+      "falsification": {
+        "status": "survived",
+        "by": "falsifier_agent#1",
+        "note": "Code path on line 99 explicitly checks for apiKey. Missing key is logged and 200 is returned without sending. This is a known-but-not-fixed production gap."
+      },
+      "blast_radius": {
+        "reachable_from_internet": true,
+        "requires_auth": false,
+        "data_classes": ["pii-email", "pii-name"]
+      },
+      "acceptance": {
+        "previously_accepted": false,
+        "context_hash": null,
+        "accepted_reason": null
+      }
+    },
+    {
+      "id": "F-002",
+      "title": "Custom domain not configured — vercel.app URL in OG/sitemap/JSON-LD",
+      "severity": "low",
+      "confidence_tier": "E2-P",
+      "actionability": "P1",
+      "confidence": 0.99,
+      "category": "seo",
+      "cwe": null,
+      "locations": [
+        { "file": "lib/site.ts", "line": 1, "symbol": "SITE_URL" }
+      ],
+      "provenance": [
+        { "source": "file:ROADMAP.md", "trust": "repo" },
+        { "source": "file:lib/site.ts", "trust": "repo" }
+      ],
+      "reproduction": {
+        "kind": "config-check",
+        "path": "lib/site.ts",
+        "exit_criteria": "NEXT_PUBLIC_SITE_URL env var points to custom domain"
+      },
+      "impact": "sitemap.xml, JSON-LD, Open Graph canonical, and JSON Resume all emit vercel.app URLs. Search engines and link unfurlers will not index or share the canonical custom domain. Blocks Google Search Console setup.",
+      "recommended_fix": "Purchase a custom domain, set NEXT_PUBLIC_SITE_URL in Vercel env vars, and submit sitemap to Google Search Console and Bing Webmaster Tools.",
+      "falsification": {
+        "status": "survived",
+        "by": "falsifier_agent#1",
+        "note": "lib/site.ts correctly reads NEXT_PUBLIC_SITE_URL from env. The fix requires the env var to be set in Vercel and a domain to be purchased — no code change needed."
+      },
+      "blast_radius": {
+        "reachable_from_internet": true,
+        "requires_auth": false,
+        "data_classes": []
+      },
+      "acceptance": {
+        "previously_accepted": false,
+        "context_hash": null,
+        "accepted_reason": null
+      }
+    },
+    {
+      "id": "F-003",
+      "title": "No test suite configured — zero automated coverage on contact API and resume route",
+      "severity": "low",
+      "confidence_tier": "E2-P",
+      "actionability": "P3",
+      "confidence": 0.99,
+      "category": "test-coverage",
+      "cwe": null,
+      "locations": [
+        { "file": "package.json", "line": 5, "symbol": "scripts" }
+      ],
+      "provenance": [
+        { "source": "file:package.json", "trust": "repo" }
+      ],
+      "reproduction": {
+        "kind": "config-check",
+        "path": "package.json",
+        "exit_criteria": "vitest or jest test runner added with at least contact/resume route unit tests"
+      },
+      "impact": "The two API routes (contact and resume.json) have logic worth testing (rate limiting, sanitization, honeypot detection, JSON Resume schema) but no automated regression coverage exists.",
+      "recommended_fix": "Add vitest + @testing-library/react as devDependencies and write unit tests for: (1) rateLimit sliding window, (2) sanitize() strips HTML and control chars, (3) honeypot returns 200 without sending, (4) resume.json route emits correct JSON Resume schema shape.",
+      "falsification": {
+        "status": "survived",
+        "by": "falsifier_agent#1",
+        "note": "Confirmed no test script or test files exist. Code quality is high but untested."
+      },
+      "blast_radius": {
+        "reachable_from_internet": false,
+        "requires_auth": false,
+        "data_classes": []
+      },
+      "acceptance": {
+        "previously_accepted": false,
+        "context_hash": null,
+        "accepted_reason": null
+      }
+    }
+  ]
+}

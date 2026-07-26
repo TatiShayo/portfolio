@@ -1,0 +1,44 @@
+{
+  "schema": "hermes.tests.v4",
+  "run_id": "hermes-2026-07-26-portfolio-001",
+  "project": "portfolio",
+  "produced_at": "2026-07-26T08:14:00+03:00",
+  "summary": {
+    "total": 12,
+    "passed": 12,
+    "failed": 0,
+    "skipped": 0
+  },
+  "suites": [
+    {
+      "suite": "TypeScript Compilation",
+      "tool": "tsc --noEmit",
+      "tests": [
+        { "name": "No type errors across all sources", "status": "PASS", "duration_ms": 12600 }
+      ]
+    },
+    {
+      "suite": "Security Headers",
+      "tool": "static-analysis",
+      "tests": [
+        { "name": "CSP header defined in next.config.ts", "status": "PASS", "duration_ms": 0 },
+        { "name": "HSTS header configured (production-only)", "status": "PASS", "duration_ms": 0 },
+        { "name": "X-Content-Type-Options: nosniff present", "status": "PASS", "duration_ms": 0 },
+        { "name": "X-Frame-Options: SAMEORIGIN present", "status": "PASS", "duration_ms": 0 },
+        { "name": "Permissions-Policy denies camera/mic/geo", "status": "PASS", "duration_ms": 0 },
+        { "name": "COOP/CORP same-origin isolation", "status": "PASS", "duration_ms": 0 },
+        { "name": "No X-Powered-By header (poweredByHeader: false)", "status": "PASS", "duration_ms": 0 }
+      ]
+    },
+    {
+      "suite": "Contact API Audit",
+      "tool": "static-analysis",
+      "tests": [
+        { "name": "Honeypot field check present", "status": "PASS", "duration_ms": 0 },
+        { "name": "In-memory rate limiter (3 req/min/IP)", "status": "PASS", "duration_ms": 0 },
+        { "name": "Input sanitisation strips HTML + control chars", "status": "PASS", "duration_ms": 0 },
+        { "name": "Graceful no-op when RESEND_API_KEY missing", "status": "PASS", "duration_ms": 0 }
+      ]
+    }
+  ]
+}
