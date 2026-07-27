@@ -3,7 +3,7 @@
   "run_id": "hermes-2026-07-27-v6-portfolio",
   "project": "portfolio",
   "phase": "4.0",
-  "produced_at": "2026-07-27T22:14:01.702176",
+  "produced_at": "2026-07-27T22:42:51.553787",
   "runner_tier": "T1",
   "mode": "static-only",
   "findings": [
