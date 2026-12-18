@@ -173,12 +173,99 @@ function webMotif(rnd: () => number) {
   );
 }
 
+/** systems — layered memory/bus blocks with active register highlights */
+function systemsMotif(rnd: () => number) {
+  const lanes = 5;
+  const laneH = (H - 32) / lanes;
+  return (
+    <>
+      {Array.from({ length: lanes }, (_, r) => {
+        const y = 16 + r * laneH;
+        const segments = 3 + Math.floor(rnd() * 3);
+        let x = 22;
+        return (
+          <g key={r}>
+            <line x1={20} y1={y + laneH * 0.45} x2={W - 20} y2={y + laneH * 0.45} stroke={INK} strokeWidth="0.75" opacity="0.25" />
+            {Array.from({ length: segments }, (_, s) => {
+              const w = 28 + rnd() * 68;
+              const gap = 10 + rnd() * 18;
+              const rectX = x;
+              x += w + gap;
+              if (rectX + w > W - 20) return null;
+              const isAccent = rnd() > 0.72;
+              return (
+                <rect
+                  key={s}
+                  x={rectX}
+                  y={y + 2}
+                  width={w}
+                  height={laneH - 8}
+                  fill={isAccent ? ACCENT : 'var(--color-bg-card)'}
+                  stroke={isAccent ? 'none' : INK}
+                  strokeWidth="1.2"
+                  opacity={isAccent ? 0.9 : 0.65}
+                />
+              );
+            })}
+          </g>
+        );
+      })}
+    </>
+  );
+}
+
+/** ai — structured attention lattice */
+function aiMotif(rnd: () => number) {
+  const cols = 6;
+  const rows = 4;
+  const dx = (W - 72) / (cols - 1);
+  const dy = (H - 44) / (rows - 1);
+  const pts: { x: number; y: number; hot: boolean }[] = [];
+  for (let c = 0; c < cols; c++) {
+    for (let r = 0; r < rows; r++) {
+      pts.push({
+        x: 36 + c * dx,
+        y: 22 + r * dy,
+        hot: rnd() > 0.74,
+      });
+    }
+  }
+  const links: string[] = [];
+  for (let i = 0; i < pts.length; i++) {
+    for (let j = i + 1; j < pts.length; j++) {
+      if (Math.abs(pts[i].x - pts[j].x) <= dx + 1 && rnd() > 0.68) {
+        links.push(`M${pts[i].x.toFixed(1)},${pts[i].y.toFixed(1)} L${pts[j].x.toFixed(1)},${pts[j].y.toFixed(1)}`);
+      }
+    }
+  }
+  return (
+    <>
+      {links.map((d, i) => (
+        <path key={i} d={d} stroke={INK} strokeWidth="0.9" opacity="0.3" fill="none" />
+      ))}
+      {pts.map((p, i) => (
+        <circle
+          key={i}
+          cx={p.x}
+          cy={p.y}
+          r={p.hot ? 4.5 : 2.5}
+          fill={p.hot ? ACCENT : 'none'}
+          stroke={p.hot ? 'none' : INK}
+          strokeWidth="1.3"
+        />
+      ))}
+    </>
+  );
+}
+
 const MOTIFS: Record<ProjectCategory, (rnd: () => number) => React.ReactNode> = {
   networking: networkMotif,
   research: researchMotif,
   support: supportMotif,
   data: dataMotif,
   web: webMotif,
+  systems: systemsMotif,
+  ai: aiMotif,
 };
 
 interface ProjectArtProps {

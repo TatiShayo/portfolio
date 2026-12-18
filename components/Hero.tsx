@@ -16,7 +16,7 @@ const containerVariants = {
     opacity: 1,
     transition: {
       staggerChildren: 0.08,
-      delayChildren: 0.5, // matches reduced loading screen (~450ms)
+      delayChildren: 0.3, // matches the (reduced) loading screen duration
     },
   },
 };
@@ -40,7 +40,7 @@ const charVariants = {
     y: 0,
     transition: {
       duration: 0.6,
-      delay: 0.6 + i * 0.04, // stagger each character, snappier
+      delay: 0.4 + i * 0.04, // stagger each character, snappier
       ease: [0.25, 0.4, 0.25, 1] as const,
     },
   }),
@@ -100,10 +100,10 @@ export default function Hero() {
 
     typedInstanceRef.current = new Typed(typedRef.current, {
       strings: [
-        'IT Professional',
-        'Researcher',
-        'Problem Solver',
-        'Tech Enthusiast',
+        'Systems Engineer',
+        'Full-Stack Developer',
+        'IT Specialist',
+        'Independent Researcher',
       ],
       typeSpeed: 60,
       backSpeed: 35,
@@ -269,9 +269,9 @@ export default function Hero() {
                 <button
                   onClick={() => setCvOpen(true)}
                   data-cursor="VIEW"
-                  className="btn-press group inline-flex items-center gap-1.5 px-4 py-3 border border-border/50 text-text-secondary font-mono text-xs uppercase tracking-wider hover:border-border hover:text-text-primary transition-colors duration-200"
+                  className="btn-press group inline-flex items-center gap-1.5 px-4 py-3 border border-border-strong text-text-secondary font-mono text-xs uppercase tracking-wider hover:border-border hover:text-text-primary transition-colors duration-200"
                 >
-                  <Eye className="h-4 w-4" />
+                  <Eye className="h-4 w-4" aria-hidden="true" />
                   Preview CV
                 </button>
 
@@ -279,9 +279,9 @@ export default function Hero() {
                   href="/TATI%20BARAKA%20SHAYO%20CV.pdf"
                   download
                   data-cursor="SAVE"
-                  className="btn-press group inline-flex items-center gap-1.5 px-4 py-3 border border-border/30 text-text-tertiary font-mono text-xs uppercase tracking-wider hover:border-border hover:text-text-primary transition-colors duration-200"
+                  className="btn-press group inline-flex items-center gap-1.5 px-4 py-3 border border-border-strong text-text-tertiary font-mono text-xs uppercase tracking-wider hover:border-border hover:text-text-primary transition-colors duration-200"
                 >
-                  <FileDown className="h-4 w-4" />
+                  <FileDown className="h-4 w-4" aria-hidden="true" />
                   Download
                 </a>
               </div>

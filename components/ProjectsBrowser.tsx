@@ -1,85 +1,147 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowUpRight, Star } from 'lucide-react';
+import { ArrowUpRight, Star, Search, X } from 'lucide-react';
 import type { Project, ProjectCategory, ProjectStatus } from '@/lib/content';
-import { projectCategories } from '@/lib/content';
+import { projectCategories, getStatusMeta } from '@/lib/content';
+import {
+  filterProjects,
+  getUniqueProjectTags,
+  getAvailableCategories,
+  getAvailableStatuses,
+  type SortOption,
+} from '@/lib/project-utils';
 import TechBadge from './TechBadge';
 import ProjectArt from './ProjectArt';
-
-const statusBadge: Record<string, { label: string; tone: string }> = {
-  live: { label: 'Live', tone: 'border-accent text-accent' },
-  completed: { label: 'Completed', tone: 'border-text-primary text-text-primary' },
-  archived: { label: 'Archived', tone: 'border-text-tertiary text-text-tertiary' },
-  'in-progress': { label: 'In Progress', tone: 'border-accent text-accent' },
-};
+import ErrorBoundary from './ErrorBoundary';
 
 interface ProjectsBrowserProps {
   projects: Project[];
 }
 
-export default function ProjectsBrowser({ projects }: ProjectsBrowserProps) {
+function ProjectsBrowserContent({ projects }: ProjectsBrowserProps) {
   const [filter, setFilter] = useState<ProjectCategory | 'all'>('all');
   const [statusFilter, setStatusFilter] = useState<ProjectStatus | 'all'>('all');
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState<SortOption>('default');
 
-  // Only show categories that actually have projects
-  const availableCategories = useMemo(() => {
-    const set = new Set(projects.map((p) => p.category));
-    return Array.from(set);
-  }, [projects]);
+  const availableCategories = useMemo(() => getAvailableCategories(projects), [projects]);
+  const availableStatuses = useMemo(() => getAvailableStatuses(projects), [projects]);
+  const availableTags = useMemo(
+    () => getUniqueProjectTags(projects, 36).map((t) => t.tag),
+    [projects],
+  );
 
-  const availableStatuses = useMemo(() => {
-    const set = new Set(projects.map((p) => p.status));
-    return Array.from(set);
-  }, [projects]);
-
-  // Tags sorted by frequency so the most useful chips come first
-  const availableTags = useMemo(() => {
-    const counts = new Map<string, number>();
-    projects.forEach((p) => p.tags.forEach((t) => counts.set(t, (counts.get(t) || 0) + 1)));
-    return Array.from(counts.entries())
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 12)
-      .map(([tag]) => tag);
-  }, [projects]);
+  // The results live region must stay mounted so assistive tech also works.
+  const resultsRef = useRef<HTMLDivElement>(null);
 
   const toggleTag = (tag: string) =>
     setSelectedTags((prev) =>
       prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag],
     );
 
-  const hasActiveFilters = filter !== 'all' || statusFilter !== 'all' || selectedTags.length > 0;
+  const filtersAreActive =
+    filter !== 'all' ||
+    statusFilter !== 'all' ||
+    selectedTags.length > 0 ||
+    searchQuery.trim().length > 0;
+
+  // Sort is a display preference, not a filter. Conflating the two made a
+  // "✕ Reset filters" button appear while nothing was actually filtered, and
+  // made clicking it silently discard the user's sort choice.
+  const hasModifications = filtersAreActive || sortBy !== 'default';
 
   const resetFilters = () => {
     setFilter('all');
     setStatusFilter('all');
     setSelectedTags([]);
+    setSearchQuery('');
+    setSortBy('default');
+    // The reset button unmounts itself, so focus must be moved explicitly or
+    // it drops to <body> and keyboard users restart their whole journey.
+    requestAnimationFrame(() => resultsRef.current?.focus());
   };
 
-  // AND-combined: category ∧ status ∧ every selected tag
   const filtered = useMemo(
     () =>
-      projects.filter(
-        (p) =>
-          (filter === 'all' || p.category === filter) &&
-          (statusFilter === 'all' || p.status === statusFilter) &&
-          selectedTags.every((t) => p.tags.includes(t)),
-      ),
-    [projects, filter, statusFilter, selectedTags],
+      filterProjects(projects, {
+        category: filter,
+        status: statusFilter,
+        tags: selectedTags,
+        searchQuery,
+        sortBy,
+      }),
+    [projects, filter, statusFilter, selectedTags, searchQuery, sortBy],
   );
 
   const featured = filtered.find((p) => p.featured);
-  const rest = filtered.filter((p) => !p.featured || (featured && p !== featured));
+  const rest = filtered.filter((p) => p !== featured);
+
+  const trimmedQuery = searchQuery.trim();
 
   return (
-    <>
+    <div className="space-y-8">
+      {/* Search and Sort controls */}
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-4 pb-6 border-b border-border">
+        {/* Search input */}
+        <div className="md:col-span-8 relative">
+          <label htmlFor="project-search" className="sr-only">
+            Search projects
+          </label>
+          <div className="relative flex items-center">
+            <Search className="absolute left-3.5 h-4 w-4 text-text-tertiary pointer-events-none" />
+            <input
+              id="project-search"
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search by title, stack, role, or keywords (e.g. Rust, Go, Python, Next.js, Cisco, research)..."
+              className="w-full pl-10 pr-10 py-2.5 bg-bg-card border border-border text-xs font-mono text-text-primary placeholder:text-text-tertiary outline-none focus:border-accent transition-colors"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="Clear search query"
+                className="absolute right-3 text-text-tertiary hover:text-accent transition-colors"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Sort selector */}
+        <div className="md:col-span-4 flex items-center gap-2">
+          <label htmlFor="project-sort" className="font-mono text-[9px] uppercase tracking-widest text-text-tertiary whitespace-nowrap">
+            Sort
+          </label>
+          <select
+            id="project-sort"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as SortOption)}
+            className="w-full py-2.5 px-3 bg-bg-card border border-border text-xs font-mono text-text-primary outline-none focus:border-accent transition-colors cursor-pointer"
+          >
+            <option value="default">Default Order</option>
+            <option value="featured">Featured First</option>
+            <option value="title-asc">Title (A → Z)</option>
+            <option value="title-desc">Title (Z → A)</option>
+          </select>
+        </div>
+      </div>
+
       {/* Filter chips */}
-      <div className="space-y-3 mb-10 pb-6 border-b border-border">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono text-[9px] uppercase tracking-widest text-text-tertiary mr-2 w-14">
+      <div className="space-y-3 pb-6 border-b border-border">
+        {/* Category row — a radiogroup, because exactly one can be active. */}
+        <div
+          role="group"
+          aria-labelledby="projects-filter-category"
+          className="flex flex-wrap items-center gap-2"
+        >
+          <span id="projects-filter-category" className="font-mono text-[9px] uppercase tracking-widest text-text-tertiary mr-2 w-14">
             Category
           </span>
           <FilterChip
@@ -99,9 +161,14 @@ export default function ProjectsBrowser({ projects }: ProjectsBrowserProps) {
           ))}
         </div>
 
+        {/* Status row */}
         {availableStatuses.length > 1 && (
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-[9px] uppercase tracking-widest text-text-tertiary mr-2 w-14">
+          <div
+            role="group"
+            aria-labelledby="projects-filter-status"
+            className="flex flex-wrap items-center gap-2"
+          >
+            <span id="projects-filter-status" className="font-mono text-[9px] uppercase tracking-widest text-text-tertiary mr-2 w-14">
               Status
             </span>
             <FilterChip
@@ -113,7 +180,7 @@ export default function ProjectsBrowser({ projects }: ProjectsBrowserProps) {
             {availableStatuses.map((s) => (
               <FilterChip
                 key={s}
-                label={statusBadge[s]?.label ?? s}
+                label={getStatusMeta(s).label}
                 active={statusFilter === s}
                 count={projects.filter((p) => p.status === s).length}
                 onClick={() => setStatusFilter(s)}
@@ -122,8 +189,13 @@ export default function ProjectsBrowser({ projects }: ProjectsBrowserProps) {
           </div>
         )}
 
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono text-[9px] uppercase tracking-widest text-text-tertiary mr-2 w-14">
+        {/* Tags row — multi-select, so aria-pressed rather than radio. */}
+        <div
+          role="group"
+          aria-labelledby="projects-filter-tags"
+          className="flex flex-wrap items-center gap-2"
+        >
+          <span id="projects-filter-tags" className="font-mono text-[9px] uppercase tracking-widest text-text-tertiary mr-2 w-14">
             Tags
           </span>
           {availableTags.map((tag) => (
@@ -134,28 +206,50 @@ export default function ProjectsBrowser({ projects }: ProjectsBrowserProps) {
               aria-pressed={selectedTags.includes(tag)}
               className={`btn-press font-mono text-[9px] uppercase tracking-wider px-2 py-1 border transition-colors ${
                 selectedTags.includes(tag)
-                  ? 'bg-accent text-white border-accent'
-                  : 'border-border/50 text-text-tertiary hover:border-text-primary hover:text-text-primary'
+                  ? 'bg-accent text-accent-on border-accent'
+                  : 'border-border-strong text-text-tertiary hover:border-text-primary hover:text-text-primary'
               }`}
             >
               #{tag}
             </button>
           ))}
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="btn-press font-mono text-[9px] font-bold uppercase tracking-wider px-2 py-1 text-accent hover:underline underline-offset-2 ml-auto"
-            >
-              ✕ Reset filters
-            </button>
-          )}
+          {/* Kept permanently mounted — conditional rendering dropped focus to
+              <body> the instant the user activated it. */}
+          <button
+            type="button"
+            onClick={resetFilters}
+            hidden={!hasModifications}
+            className={`btn-press font-mono text-[9px] font-bold uppercase tracking-wider px-2 py-1 text-accent hover:underline underline-offset-2 ml-auto ${hasModifications ? '' : 'pointer-events-none'}`}
+          >
+            ✕ Reset all
+          </button>
         </div>
       </div>
 
-      {/* Featured project — full-width */}
-      {featured && (
-        <AnimatePresence mode="wait">
+      {/* Results counter — the live region for every filter interaction. */}
+      <div
+        ref={resultsRef}
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        tabIndex={-1}
+        className="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-text-tertiary"
+      >
+        <span>
+          Showing {filtered.length} of {projects.length} projects
+        </span>
+        {trimmedQuery && (
+          <span className="text-accent font-bold">
+            Matching &ldquo;{trimmedQuery}&rdquo;
+          </span>
+        )}
+      </div>
+
+      {/* Featured project — full-width. AnimatePresence must stay mounted and
+          the conditional live on the child, otherwise React unmounts it in the
+          same commit the child would exit and the exit animation never runs. */}
+      <AnimatePresence mode="wait">
+        {featured && (
           <motion.div
             key={featured.slug}
             initial={{ opacity: 0, y: 12 }}
@@ -166,8 +260,8 @@ export default function ProjectsBrowser({ projects }: ProjectsBrowserProps) {
           >
             <FeaturedCard project={featured} />
           </motion.div>
-        </AnimatePresence>
-      )}
+        )}
+      </AnimatePresence>
 
       {/* Grid of remaining projects */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -187,19 +281,31 @@ export default function ProjectsBrowser({ projects }: ProjectsBrowserProps) {
         </AnimatePresence>
       </div>
 
-      {filtered.length === 0 && (
-        <div className="py-12 text-center font-mono text-xs text-text-tertiary uppercase tracking-widest">
-          No projects match those filters.{' '}
-          <button
-            type="button"
-            onClick={resetFilters}
-            className="text-accent font-bold hover:underline underline-offset-2"
-          >
-            Reset
-          </button>
-        </div>
-      )}
-    </>
+      <div aria-live="polite">
+        {filtered.length === 0 && (
+          <div className="py-16 text-center font-mono border border-border-strong bg-bg-card/50 p-8 space-y-3">
+            <p className="text-xs text-text-secondary uppercase tracking-wider">
+              No projects match your current filters or search terms.
+            </p>
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="btn-press inline-flex items-center gap-1.5 px-4 py-2 bg-accent text-accent-on font-mono text-[10px] font-bold uppercase tracking-wider hover:bg-accent-hover transition-colors"
+            >
+              <X className="h-3 w-3" /> Reset all filters
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default function ProjectsBrowser(props: ProjectsBrowserProps) {
+  return (
+    <ErrorBoundary componentName="ProjectsBrowser">
+      <ProjectsBrowserContent {...props} />
+    </ErrorBoundary>
   );
 }
 
@@ -218,32 +324,34 @@ function FilterChip({
     <button
       type="button"
       onClick={onClick}
+      // Single-select filter group — expose the state, and give it a
+      // non-colour cue (the check glyph) alongside the colour swap.
+      aria-pressed={active}
       className={`btn-press inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wider border transition-colors ${
         active
           ? 'bg-text-primary text-bg-primary border-text-primary'
-          : 'border-border text-text-secondary hover:border-text-primary hover:text-text-primary'
+          : 'border-border-strong text-text-secondary hover:border-text-primary hover:text-text-primary'
       }`}
     >
+      {active && <span aria-hidden="true">✓</span>}
       {label}
-      <span className={`text-[9px] ${active ? 'opacity-60' : 'text-text-tertiary'}`}>
-        {count}
-      </span>
+      <span className={active ? 'opacity-60' : 'text-text-tertiary'}>{count}</span>
     </button>
   );
 }
 
 function FeaturedCard({ project }: { project: Project }) {
-  const status = statusBadge[project.status];
+  const status = getStatusMeta(project.status);
   return (
     <Link
       href={`/projects/${project.slug}`}
       className="brutalist-card block p-6 md:p-8 group"
     >
-      <div className="border border-border/40 mb-5 overflow-hidden max-h-28 group-hover:border-accent/50 transition-colors">
+      <div className="border border-border-strong mb-5 overflow-hidden max-h-28 group-hover:border-accent/50 transition-colors">
         <ProjectArt seed={project.slug} category={project.category} />
       </div>
       <div className="flex flex-wrap items-center gap-2 mb-3">
-        <Star className="h-3.5 w-3.5 text-accent" />
+        <Star className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
         <span className="font-mono text-[9px] uppercase tracking-widest text-accent font-bold">
           Featured
         </span>
@@ -282,13 +390,13 @@ function FeaturedCard({ project }: { project: Project }) {
 }
 
 function ProjectCard({ project }: { project: Project }) {
-  const status = statusBadge[project.status];
+  const status = getStatusMeta(project.status);
   return (
     <Link
       href={`/projects/${project.slug}`}
       className="brutalist-card-sm block p-5 h-full group"
     >
-      <div className="border border-border/40 mb-4 overflow-hidden max-h-20 group-hover:border-accent/50 transition-colors">
+      <div className="border border-border-strong mb-4 overflow-hidden max-h-20 group-hover:border-accent/50 transition-colors">
         <ProjectArt seed={project.slug} category={project.category} />
       </div>
       <div className="flex items-center justify-between mb-3">

@@ -2,16 +2,18 @@ import type { Metadata, Viewport } from 'next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { Analytics } from '@vercel/analytics/next';
 import { inter, spaceGrotesk, jetbrainsMono, caveat } from './fonts';
+import JsonLd from '@/components/JsonLd';
 import Providers from './providers';
 import { SITE_URL } from '@/lib/site';
+import { webSiteJsonLd } from '@/lib/schema';
 import './globals.css';
 
 const DESCRIPTION =
-  'Portfolio of Tati Baraka Shayo — IT support specialist, independent researcher, and aspiring IT Officer based in Nairobi, Kenya.';
+  'Portfolio of Tati Baraka Shayo — systems & full-stack software engineer (Rust, Go, Python, Next.js), IT specialist, and independent researcher based in Nairobi, Kenya.';
 
 export const metadata: Metadata = {
   title: {
-    default: 'Tati Baraka Shayo | IT Professional & Researcher',
+    default: 'Tati Baraka Shayo | Systems & Full-Stack Engineer',
     template: '%s | Tati Baraka Shayo',
   },
   description: DESCRIPTION,
@@ -21,14 +23,16 @@ export const metadata: Metadata = {
   publisher: 'Tati Baraka Shayo',
   keywords: [
     'Tati Baraka Shayo',
+    'Systems Engineer Nairobi',
+    'Full-Stack Developer Kenya',
+    'Rust Developer',
+    'Go Developer',
+    'Python AI Engineer',
+    'Next.js TypeScript',
     'IT Professional Nairobi',
-    'Technical Support Kenya',
     'Cisco CCNA',
     'Independent Researcher',
-    'IT Officer',
     'JKUAT IT',
-    'Network Administration',
-    'Technical Writing',
   ],
   icons: {
     icon: [
@@ -41,7 +45,7 @@ export const metadata: Metadata = {
     canonical: '/',
   },
   openGraph: {
-    title: 'Tati Baraka Shayo — IT Professional & Researcher',
+    title: 'Tati Baraka Shayo — Systems & Full-Stack Engineer',
     description: DESCRIPTION,
     type: 'website',
     locale: 'en_KE',
@@ -50,7 +54,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Tati Baraka Shayo — IT Professional & Researcher',
+    title: 'Tati Baraka Shayo — Systems & Full-Stack Engineer',
     description: DESCRIPTION,
     creator: '@tatibaraka',
   },
@@ -88,7 +92,7 @@ const jsonLd = {
   image: `${SITE_URL}/images/tati_portrait.jpg`,
   email: 'mailto:tatibaraka@gmail.com',
   telephone: '+254110018700',
-  jobTitle: 'IT Professional & Researcher',
+  jobTitle: 'Systems & Full-Stack Software Engineer',
   description: DESCRIPTION,
   address: {
     '@type': 'PostalAddress',
@@ -98,8 +102,13 @@ const jsonLd = {
   },
   nationality: { '@type': 'Country', name: 'Kenya' },
   knowsAbout: [
+    'Rust',
+    'Go',
+    'Python',
+    'TypeScript',
+    'Next.js',
+    'Distributed Systems',
     'Information Technology',
-    'Technical Support',
     'Network Administration',
     'IT Security',
     'Technical Writing & Research',
@@ -135,12 +144,10 @@ export default function RootLayout({
       <head>
         {/* Fonts are self-hosted via next/font; the portrait is preloaded by
             next/image's `priority` — no manual preconnect/preload needed. */}
-        <script
-          id="jsonld-data"
-          suppressHydrationWarning
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+        <JsonLd data={jsonLd} />
+        {/* WebSite node declared once at the root; pages and Articles
+            reference it via @id instead of repeating the whole graph. */}
+        <JsonLd data={webSiteJsonLd()} />
       </head>
       <body className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} ${caveat.variable} font-sans antialiased`}>
         {/* Skip-to-content for keyboard / screen-reader users. */}

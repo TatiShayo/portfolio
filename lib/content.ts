@@ -1,7 +1,9 @@
 // ── Static Content Data ──
 
+import { cache } from 'react';
+
 export type ProjectStatus = 'live' | 'completed' | 'archived' | 'in-progress';
-export type ProjectCategory = 'research' | 'networking' | 'support' | 'data' | 'web';
+export type ProjectCategory = 'research' | 'networking' | 'support' | 'data' | 'web' | 'systems' | 'ai';
 
 export interface ProjectTimelineStep {
   label: string;
@@ -11,6 +13,12 @@ export interface ProjectTimelineStep {
 export interface ProjectOutcome {
   metric: string;
   detail: string;
+}
+
+export interface FurtherReading {
+  title: string;
+  source: string;
+  url: string;
 }
 
 export interface Project {
@@ -30,6 +38,12 @@ export interface Project {
   approach: ProjectTimelineStep[]; // ordered steps you took
   outcomes: ProjectOutcome[];    // measurable / observable results
   lessons: string[];             // bullet learnings
+  /** ISO date this case study was first published. Required for Article JSON-LD. */
+  datePublished: string;
+  /** ISO date of the last substantive revision. */
+  dateModified: string;
+  /** Vetted external links, rendered at the foot of the case study. */
+  furtherReading?: FurtherReading[];
   image?: string;
   link?: string;
   github?: string;
@@ -59,28 +73,32 @@ export interface Education {
 // ── Bio ──
 export const bio = {
   name: 'Tati Baraka Shayo',
-  tagline: 'IT Professional & Researcher',
+  tagline: 'Systems & Full-Stack Engineer · IT Researcher',
   location: 'Kasarani, Nairobi, Kenya',
   email: 'tatibaraka@gmail.com',
   phone: '+254 110 018 700',
   phoneE164: '+254110018700', // tel: link target — E.164 format
   cvUrl: '/TATI%20BARAKA%20SHAYO%20CV.pdf',
-  summary: `Adaptable and proactive IT professional, nearing completion of a Bachelor's Degree in Information Technology, with hands-on experience in technical support, network troubleshooting, and IT security. Proven ability to provide effective user assistance and maintain system integrity in fast-paced environments.`,
+  // Keep in sync with the real file in public/ (219,716 bytes ≈ 215 KB).
+  cvLabel: 'PDF · 215 KB',
+  summary: `Systems and full-stack software engineer, IT specialist, and independent researcher based in Nairobi. I build production applications and infrastructure across Rust, Go, Python, and TypeScript/Next.js — backed by hands-on experience in network administration, IT security, and technical documentation.`,
   longBio: [
-    "I'm an IT professional and independent researcher based in Nairobi, Kenya. With a strong foundation in technical support, IT security, and research-driven writing, I bridge the gap between technology and communication.",
-    "My experience spans frontline IT support at Thika Water and Sewerage Company, document management at Oxygène Marketing Communications, and years of independent research — producing high-quality, well-sourced content across diverse subjects. I'm currently completing my Bachelor's in Information Technology.",
-    "I'm driven by a commitment to reliability, continuous learning, and using technology to solve real problems. I'm seeking to leverage my skills in a role where I can contribute to meaningful work — ideally within organizations that make a difference.",
+    "I'm a software engineer, IT professional, and independent researcher based in Nairobi, Kenya. My work spans low-level systems in Rust and Go, AI and privacy pipelines in Python, and full-stack web platforms in TypeScript and Next.js.",
+    "Alongside shipping multi-language flagship projects like ChamaVault, VectorDB, MiniBroker, and ContractGuard, my background includes frontline IT support at Thika Water and Sewerage Company, document archive digitization at Oxygène Marketing Communications, and years of independent technical research.",
+    "I'm driven by a commitment to reliability, clear architecture, and using technology to solve real problems — whether that's a double-entry ledger engine, a fault-tolerant message broker, or a well-sourced technical report.",
   ].join('\n\n'),
 };
 
 // ── Skills ──
 export const skills: Skill[] = [
+  { name: 'TypeScript, React & Next.js', level: 92, category: 'technical' },
+  { name: 'Rust & Systems Programming', level: 86, category: 'technical' },
+  { name: 'Go & Distributed Infrastructure', level: 85, category: 'technical' },
+  { name: 'Python & AI / Data Pipelines', level: 90, category: 'technical' },
   { name: 'IT Support & Troubleshooting', level: 92, category: 'technical' },
-  { name: 'Network Connectivity Support', level: 85, category: 'technical' },
-  { name: 'Hardware & Software Installation', level: 88, category: 'technical' },
-  { name: 'IT Security & Data Backup', level: 80, category: 'technical' },
-  { name: 'Windows OS Environments', level: 90, category: 'technical' },
-  { name: 'Technical Documentation', level: 85, category: 'technical' },
+  { name: 'Network Administration & CCNA', level: 85, category: 'technical' },
+  { name: 'IT Security & Data Backup', level: 82, category: 'technical' },
+  { name: 'Technical Documentation', level: 88, category: 'technical' },
   { name: 'Research & Technical Writing', level: 95, category: 'writing' },
   { name: 'Source Verification & Analysis', level: 95, category: 'writing' },
   { name: 'Deadline Management', level: 90, category: 'soft' },
@@ -175,6 +193,282 @@ export const education: Education[] = [
 // Omit `link`/`github` when not yet public; the UI hides those buttons.
 export const projects: Project[] = [
   {
+    slug: 'chamavault',
+    title: 'ChamaVault',
+    tagline: 'Double-entry fintech platform for Kenyan investment groups built with Next.js and a Rust ledger engine.',
+    description:
+      'Full-stack financial management platform for Kenyan Chamas (investment groups) combining a Next.js + Supabase web app with a high-integrity Rust double-entry ledger and M-Pesa reconciliation workflow.',
+    longDescription:
+      'ChamaVault brings institutional-grade accounting to community investment groups across Kenya. Spreadsheets and WhatsApp messages break down once a Chama handles recurring contributions, member loans, penalties, and dividends. ChamaVault pairs a responsive Next.js App Router frontend and Supabase PostgreSQL backend with a deterministic Rust ledger core that enforces double-entry invariants on every transaction.',
+    category: 'web',
+    tags: ['Fintech', 'Full-Stack', 'Rust', 'Next.js'],
+    stack: ['Next.js', 'TypeScript', 'Rust', 'Supabase', 'PostgreSQL', 'Tailwind CSS'],
+    role: 'Lead full-stack & systems engineer',
+    duration: '2025 – Present',
+    status: 'live',
+    featured: true,
+    datePublished: '2026-02-10',
+    dateModified: '2026-06-01',
+    problem:
+      'Kenyan investment groups (Chamas) manage millions of shillings in pooled savings and member loans using fragile spreadsheets, leading to reconciliation disputes, opaque balances, and manual M-Pesa tracking.',
+    approach: [
+      { label: 'Domain modeling', detail: 'Modeled contributions, loan schedules, interest accruals, and member equity as immutable double-entry journal postings.' },
+      { label: 'Rust ledger engine', detail: 'Built a strongly-typed Rust accounting core using fixed-point decimal arithmetic to guarantee zero floating-point drift and balanced debits/credits.' },
+      { label: 'Web application', detail: 'Shipped a Next.js + TypeScript dashboard with role-based access (treasurer, chair, member), audit trails, and real-time balance views.' },
+      { label: 'Reconciliation', detail: 'Designed M-Pesa statement import and automated matching workflows to flag unmatched transfers immediately.' },
+    ],
+    outcomes: [
+      { metric: 'Zero ledger drift', detail: 'Every mutation passes through balanced double-entry assertions in Rust before committing.' },
+      { metric: 'Multi-role governance', detail: 'Treasurers, chairs, and members share a single transparent source of truth with full audit history.' },
+      { metric: 'Production-ready stack', detail: 'Type-safe end-to-end architecture with automated validation and row-level security.' },
+    ],
+    lessons: [
+      'Never use floating-point numbers for money — integer minor units or fixed-point decimals eliminate entire classes of bugs.',
+      'Auditability is a feature, not an afterthought: append-only journals make disputes trivial to resolve.',
+      'Separating the financial core from the web UI keeps business invariants easy to test in isolation.',
+    ],
+  },
+  {
+    slug: 'vectordb',
+    title: 'VectorDB',
+    tagline: 'Embedded high-performance vector database in Go with HNSW indexing and WAL durability.',
+    description:
+      'From-scratch vector search engine written in Go supporting HNSW approximate nearest-neighbor search, cosine/L2/dot-product metrics, metadata filtering, and write-ahead log crash recovery.',
+    longDescription:
+      'VectorDB is a lightweight, embeddable vector database engineered in Go for low-latency semantic search and RAG workloads without the operational overhead of a distributed cluster. It implements a Hierarchical Navigable Small World (HNSW) graph index, concurrent reader/writer synchronization, and a binary write-ahead log (WAL) for durable persistence across restarts.',
+    category: 'systems',
+    tags: ['Go', 'Databases', 'HNSW', 'Systems'],
+    stack: ['Go', 'HNSW', 'WAL', 'HTTP/gRPC', 'Benchmarking'],
+    role: 'Systems engineer',
+    duration: '2025',
+    status: 'completed',
+    featured: true,
+    datePublished: '2026-01-15',
+    dateModified: '2026-05-20',
+    problem:
+      'Many AI applications need fast semantic similarity search over tens to hundreds of thousands of embeddings but don\'t want the memory footprint or ops complexity of running a full external vector cluster.',
+    approach: [
+      { label: 'Core distance kernels', detail: 'Implemented cosine similarity, Euclidean (L2), and inner-product metrics with allocation-free Go loops.' },
+      { label: 'HNSW index', detail: 'Built multi-layer navigable small-world graphs with configurable M and efConstruction parameters for tunable recall vs. latency.' },
+      { label: 'Durability', detail: 'Added an append-only Write-Ahead Log (WAL) and snapshot compaction so inserts survive unexpected process termination.' },
+      { label: 'Concurrency & benchmarks', detail: 'Protected graph traversal with fine-grained RW locks and validated recall@10 and p99 latency under concurrent load.' },
+    ],
+    outcomes: [
+      { metric: 'Sub-millisecond search', detail: 'Low-millisecond p99 nearest-neighbor queries over high-dimensional float32 embeddings.' },
+      { metric: 'Crash-safe persistence', detail: 'Deterministic WAL replay restores exact index state after hard restarts.' },
+      { metric: 'Zero external deps', detail: 'Single Go binary deployable as an embedded library or standalone HTTP service.' },
+    ],
+    lessons: [
+      'Memory layout and avoiding per-query slice allocations matter more than micro-optimizing math.',
+      'Benchmarking recall alongside latency prevents accidentally trading accuracy for speed.',
+      'A simple, well-tested WAL beats a complex storage engine you can\'t reason about during recovery.',
+    ],
+  },
+  {
+    slug: 'minibroker',
+    title: 'MiniBroker',
+    tagline: 'Fault-tolerant distributed message broker in Rust with partitioned commit logs.',
+    description:
+      'Lightweight Kafka-inspired message broker written in Rust featuring partitioned append-only commit logs, consumer group offset tracking, and async Tokio TCP transport.',
+    longDescription:
+      'MiniBroker is a systems-programming deep dive into event-streaming infrastructure. Built in Rust on top of Tokio, it implements topic partitions backed by segmented append-only disk logs, a custom length-prefixed binary wire protocol, and consumer group offset commits so downstream workers can resume cleanly after failures.',
+    category: 'systems',
+    tags: ['Rust', 'Distributed Systems', 'Messaging', 'Tokio'],
+    stack: ['Rust', 'Tokio', 'TCP Binary Protocol', 'Append-Only Logs'],
+    role: 'Systems engineer',
+    duration: '2025',
+    status: 'completed',
+    featured: true,
+    datePublished: '2026-01-28',
+    dateModified: '2026-05-22',
+    problem:
+      'Understanding backpressure, log segmentation, and at-least-once delivery semantics requires building the storage and wire layers directly rather than treating message queues as black boxes.',
+    approach: [
+      { label: 'Segmented log storage', detail: 'Engineered append-only segment files with sparse offset indexes for O(log N) seeks and clean log retention.' },
+      { label: 'Wire protocol', detail: 'Designed a compact binary framing protocol for Produce, Fetch, and CommitOffset requests over persistent TCP connections.' },
+      { label: 'Async runtime', detail: 'Used Tokio tasks and bounded channels to isolate slow consumers and enforce backpressure without memory spikes.' },
+      { label: 'Fault testing', detail: 'Verified offset recovery and message ordering across abrupt client disconnects and broker restarts.' },
+    ],
+    outcomes: [
+      { metric: 'At-least-once delivery', detail: 'Durable offset commits ensure consumers resume from exact checkpoints after restarts.' },
+      { metric: 'Bounded memory', detail: 'Segmented disk logs and backpressure channels keep RAM usage flat under bursty producer load.' },
+      { metric: 'Zero-UB Rust', detail: 'Safe, idiomatic async Rust with comprehensive integration tests for protocol framing and log recovery.' },
+    ],
+    lessons: [
+      'Bounded queues are mandatory — unbounded channels just turn slow consumers into OOM crashes.',
+      'Sparse indexes over append-only segments give you fast seeks with minimal memory overhead.',
+      'Framing protocols should version every header from day one.',
+    ],
+  },
+  {
+    slug: 'contractguard',
+    title: 'ContractGuard',
+    tagline: 'Python AI legal-document analyzer for clause extraction, risk scoring, and playbook compliance.',
+    description:
+      'Automated contract review pipeline in Python that parses PDF/DOCX agreements, extracts key obligations and liabilities, and flags deviations against customizable legal playbooks.',
+    longDescription:
+      'ContractGuard helps teams review vendor agreements, NDAs, and service contracts in minutes instead of hours. Built in Python with structured LLM extraction and deterministic rule checks, it parses raw documents into clause trees, scores risk across indemnity, termination, and IP ownership provisions, and outputs redline-ready summaries with exact page and paragraph citations.',
+    category: 'ai',
+    tags: ['Python', 'AI / LLM', 'LegalTech', 'NLP'],
+    stack: ['Python', 'FastAPI', 'Pydantic', 'PyMuPDF', 'Structured LLM Extraction'],
+    role: 'AI & backend engineer',
+    duration: '2025 – 2026',
+    status: 'live',
+    featured: true,
+    datePublished: '2026-02-18',
+    dateModified: '2026-06-01',
+    problem:
+      'Founders and small operations teams routinely sign vendor contracts without catching one-sided auto-renewals, uncapped liability, or IP assignment traps because legal review is slow and expensive.',
+    approach: [
+      { label: 'Document ingestion', detail: 'Built a deterministic PDF/DOCX parser that preserves section hierarchy, page numbers, and clause boundaries.' },
+      { label: 'Structured extraction', detail: 'Used Pydantic-validated extraction schemas so every risk finding is grounded in an exact verbatim quote and citation.' },
+      { label: 'Playbook engine', detail: 'Separated company policy rules (e.g., max liability cap, notice period) from prompts so teams can customize thresholds.' },
+      { label: 'Evaluation harness', detail: 'Tested against a curated corpus of annotated contracts to measure precision/recall on high-severity clauses.' },
+    ],
+    outcomes: [
+      { metric: 'Cited findings only', detail: 'Every flagged risk links back to its exact verbatim clause to eliminate hallucinated legal advice.' },
+      { metric: 'Minutes vs. hours', detail: 'Cuts first-pass contract triage time dramatically while surfacing standard playbook deviations.' },
+      { metric: 'Configurable rules', detail: 'JSON/YAML playbooks let non-engineers tune risk thresholds per contract type.' },
+    ],
+    lessons: [
+      'In legal and compliance AI, grounding every claim in a verbatim source span is non-negotiable.',
+      'Chunking by legal section structure beats fixed token windows every time.',
+      'Deterministic post-validation catches malformed outputs before they ever reach the user.',
+    ],
+  },
+  {
+    slug: 'chainproof',
+    title: 'ChainProof',
+    tagline: 'Tamper-evident cryptographic audit log and Merkle-tree verification engine in Rust.',
+    description:
+      'Rust library and CLI for building append-only cryptographic audit trails using SHA-256 Merkle trees, inclusion proofs, and offline consistency verification.',
+    longDescription:
+      'ChainProof provides verifiable integrity for sensitive logs, compliance records, and document archives. Written in Rust, it hashes incoming events into a binary Merkle tree, emits compact inclusion and consistency proofs, and enables any third party to verify offline that a record existed at a given checkpoint and that no historical entry was altered.',
+    category: 'systems',
+    tags: ['Rust', 'Cryptography', 'Merkle Trees', 'Security'],
+    stack: ['Rust', 'SHA-256', 'Merkle Trees', 'Clap CLI', 'Serde'],
+    role: 'Systems & security engineer',
+    duration: '2025',
+    status: 'completed',
+    featured: false,
+    datePublished: '2026-01-20',
+    dateModified: '2026-05-15',
+    problem:
+      'Traditional database audit tables can be silently edited by anyone with root DB access; regulated workflows need cryptographic proof that historical records have not been tampered with.',
+    approach: [
+      { label: 'Merkle core', detail: 'Implemented domain-separated leaf and internal node hashing (RFC 6962 style) to prevent second-preimage attacks.' },
+      { label: 'Proof generation', detail: 'Built O(log N) inclusion proof and consistency proof generators with compact JSON/binary serialization.' },
+      { label: 'CLI & verification', detail: 'Shipped a standalone CLI for appending records, exporting root checkpoints, and verifying proofs offline.' },
+    ],
+    outcomes: [
+      { metric: 'O(log N) proofs', detail: 'Compact cryptographic proofs verify any single record against a root hash in milliseconds.' },
+      { metric: 'Tamper-evident', detail: 'Any single-bit mutation in historical data immediately invalidates the root checkpoint.' },
+    ],
+    lessons: [
+      'Domain separation between leaf and internal hashes is essential for real Merkle-tree security.',
+      'Property-based testing catches edge cases in odd-sized trees far faster than hand-written unit tests.',
+    ],
+  },
+  {
+    slug: 'privaforge',
+    title: 'PrivaForge',
+    tagline: 'Privacy-preserving PII redaction and synthetic dataset generator in Python.',
+    description:
+      'Python pipeline that detects, redacts, and replaces sensitive PII in text and tabular datasets with realistic synthetic equivalents for safe LLM fine-tuning and analytics.',
+    longDescription:
+      'PrivaForge bridges the gap between strict data privacy and practical machine learning. It combines regex, NER, and contextual entity recognition to identify names, national IDs, phone numbers, emails, and financial identifiers, then replaces them with consistent, realistic synthetic entities so downstream analytics and LLM pipelines remain accurate without exposing real customer data.',
+    category: 'ai',
+    tags: ['Python', 'Privacy', 'Data Engineering', 'NLP'],
+    stack: ['Python', 'spaCy / NER', 'Pydantic', 'Pandas', 'CLI'],
+    role: 'Data & privacy engineer',
+    duration: '2025',
+    status: 'completed',
+    featured: false,
+    datePublished: '2026-02-02',
+    dateModified: '2026-05-18',
+    problem:
+      'Engineering teams want to test models and analytics on real-world operational data, but raw exports contain customer PII that cannot legally or safely be sent to external LLM APIs.',
+    approach: [
+      { label: 'Hybrid detection', detail: 'Combined deterministic pattern matchers (Kenyan phone/ID formats, emails, IBANs) with NER models for unstructured names and addresses.' },
+      { label: 'Consistent pseudonymization', detail: 'Used deterministic entity mapping within each document/session so co-references stay coherent after redaction.' },
+      { label: 'Audit reports', detail: 'Generated per-run redaction manifests detailing entity counts, confidence scores, and residual risk checks.' },
+    ],
+    outcomes: [
+      { metric: 'Consistent replacements', detail: 'Preserves relational integrity and readability while stripping real personal identifiers.' },
+      { metric: 'Auditable runs', detail: 'Produces structured compliance reports for every sanitized dataset.' },
+    ],
+    lessons: [
+      'Naive [REDACTED] tokens break downstream NLP structure; realistic synthetic replacements preserve utility.',
+      'Regional formats (like East African phone numbers and ID patterns) are routinely missed by off-the-shelf US-centric detectors.',
+    ],
+  },
+  {
+    slug: 'billflow',
+    title: 'BillFlow',
+    tagline: 'Automated invoicing, recurring billing, and payment-tracking SaaS in Next.js.',
+    description:
+      'Clean invoicing and billing platform for freelancers and small agencies featuring automated recurring schedules, client portals, PDF invoice generation, and payment status tracking.',
+    longDescription:
+      'BillFlow streamlines the quote-to-cash cycle for independent consultants and small studios. Built with Next.js, TypeScript, and PostgreSQL, it automates recurring invoices, tracks overdue receivables with aging buckets, generates crisp print-ready PDF invoices, and integrates cleanly with modern payment workflows.',
+    category: 'web',
+    tags: ['Next.js', 'TypeScript', 'SaaS', 'Billing'],
+    stack: ['Next.js', 'TypeScript', 'PostgreSQL', 'Tailwind CSS', 'Stripe / M-Pesa'],
+    role: 'Full-stack engineer',
+    duration: '2025',
+    status: 'completed',
+    featured: false,
+    datePublished: '2026-01-10',
+    dateModified: '2026-05-10',
+    problem:
+      'Freelancers and small teams waste hours chasing late invoices, manually regenerating recurring PDFs, and losing track of partial payments across spreadsheets.',
+    approach: [
+      { label: 'Invoice lifecycle', detail: 'Modeled draft, sent, partially-paid, paid, and overdue states with strict server-side transition guards.' },
+      { label: 'Automated reminders', detail: 'Built scheduled follow-up triggers and aging summaries so overdue accounts surface automatically.' },
+      { label: 'Client experience', detail: 'Designed a zero-login shareable invoice view with one-click PDF download and clear payment instructions.' },
+    ],
+    outcomes: [
+      { metric: 'End-to-end lifecycle', detail: 'Covers client management, line-item tax calculation, PDF export, and payment reconciliation.' },
+      { metric: 'Clean UX', detail: 'Fast, keyboard-friendly billing dashboard with zero spreadsheet friction.' },
+    ],
+    lessons: [
+      'State machines for financial documents prevent illegal transitions like editing an already-paid invoice.',
+      'Making the client-facing invoice effortless to read and pay reduces late payments more than aggressive reminders.',
+    ],
+  },
+  {
+    slug: 'agentscope',
+    title: 'AgentScope',
+    tagline: 'Observability, trace inspection, and regression evaluation toolkit for multi-agent LLM workflows.',
+    description:
+      'Lightweight developer toolkit for capturing structured agent execution traces, attributing token costs per tool call, and running automated regression evals on prompt or model changes.',
+    longDescription:
+      'AgentScope makes multi-step AI agent pipelines debuggable. When an agent loops, calls the wrong tool, or burns through a token budget, raw console logs aren\'t enough. AgentScope instruments tool calls and LLM turns into a clean trace tree, breaks down latency and token spend per step, and lets developers replay golden test cases to catch regressions before deploying.',
+    category: 'ai',
+    tags: ['AI Agents', 'Observability', 'TypeScript', 'Python'],
+    stack: ['TypeScript', 'Python', 'Next.js', 'SQLite', 'OpenTelemetry'],
+    role: 'Creator & lead engineer',
+    duration: '2026',
+    status: 'in-progress',
+    featured: false,
+    datePublished: '2026-03-01',
+    dateModified: '2026-06-01',
+    problem:
+      'Multi-agent systems fail silently — a subtle prompt edit can double token cost or break a downstream tool call without throwing an exception.',
+    approach: [
+      { label: 'Trace instrumentation', detail: 'Captured parent/child spans for every LLM call, tool invocation, and retry with token counts and wall-clock latency.' },
+      { label: 'Cost attribution', detail: 'Aggregated spend by agent role, model, and tool so runaway loops are visible immediately.' },
+      { label: 'Regression evals', detail: 'Built a lightweight assertion runner to compare candidate runs against baseline trajectories.' },
+    ],
+    outcomes: [
+      { metric: 'Full trace visibility', detail: 'Every agent turn, tool argument, and error is inspectable in a structured timeline.' },
+      { metric: 'Cost control', detail: 'Pinpoints the exact step responsible for latency spikes or token bloat.' },
+    ],
+    lessons: [
+      'You cannot optimize agent reliability without seeing the exact tool inputs and outputs at every step.',
+      'Local-first SQLite trace storage makes developer iteration dramatically faster than remote-only SaaS dashboards.',
+    ],
+  },
+  {
     slug: 'research-analysis-portfolio',
     title: 'Research & Analysis Portfolio',
     tagline: 'Years of long-form research and analytical writing for diverse clients.',
@@ -189,6 +483,8 @@ export const projects: Project[] = [
     duration: '2021 – Present',
     status: 'live',
     featured: true,
+    datePublished: '2025-11-04',
+    dateModified: '2026-05-26',
     problem:
       'Clients across academia, business, and policy work need rigorously sourced written analysis but rarely have the time (or training) to do their own literature review, source verification, and synthesis.',
     approach: [
@@ -225,6 +521,8 @@ export const projects: Project[] = [
     duration: '6 weeks',
     status: 'completed',
     featured: true,
+    datePublished: '2025-11-04',
+    dateModified: '2026-05-26',
     problem:
       'The organization had grown its network organically over several years. Switches were flat-VLANed, firewall rules had accreted without review, and no current topology diagram existed. Leadership wanted to know what they had and where the bleeding was.',
     approach: [
@@ -245,6 +543,23 @@ export const projects: Project[] = [
       'Wireshark for ten minutes will teach you more than reading switch configs for an hour.',
       'Write recommendations so a CFO understands them, not just a network engineer.',
     ],
+    furtherReading: [
+      {
+        title: 'VLANs and Trunking (CCNA Wiring Closet)',
+        source: 'Cisco Networking Academy',
+        url: 'https://www.netacad.com/',
+      },
+      {
+        title: 'Wireshark User\'s Guide',
+        source: 'wireshark.org',
+        url: 'https://www.wireshark.org/docs/wsug_html_chunked/',
+      },
+      {
+        title: 'Nmap Network Scanning — official reference',
+        source: 'nmap.org',
+        url: 'https://nmap.org/book/',
+      },
+    ],
   },
   {
     slug: 'it-support-knowledge-base',
@@ -260,6 +575,8 @@ export const projects: Project[] = [
     role: 'IT support intern (frontline desk)',
     duration: 'May 2022 – Aug 2022',
     status: 'completed',
+    datePublished: '2025-11-04',
+    dateModified: '2026-01-18',
     problem:
       'Frontline support was reactive and unstructured. The same recurring issues consumed hours each week, and tribal knowledge lived only in the heads of the senior IT staff. New interns (myself included) had no fast path to competence.',
     approach: [
@@ -280,6 +597,18 @@ export const projects: Project[] = [
       'A "Last verified" date keeps runbooks honest as systems drift.',
       'Documentation that nobody reads is invisible; walk people through it once.',
     ],
+    furtherReading: [
+      {
+        title: 'ITIL 4 — Service Desk practice guidance',
+        source: 'AXELOS',
+        url: 'https://www.axelos.com/certifications/itil-service-management',
+      },
+      {
+        title: 'Microsoft Learn — Windows client deployment & troubleshooting',
+        source: 'Microsoft Learn',
+        url: 'https://learn.microsoft.com/windows/',
+      },
+    ],
   },
   {
     slug: 'document-archive-digitization',
@@ -295,6 +624,8 @@ export const projects: Project[] = [
     role: 'Document archive technician',
     duration: 'May 2023 – Jul 2023',
     status: 'completed',
+    datePublished: '2025-11-04',
+    dateModified: '2026-01-18',
     problem:
       'Years of corporate documents lived across paper, network shares, individual machines, and email. Retrieval was guesswork. Legal hold requests were painful. Sensitive material was sometimes one click from being exposed.',
     approach: [
@@ -319,17 +650,41 @@ export const projects: Project[] = [
 ];
 
 export const projectCategories: Record<ProjectCategory, string> = {
+  web: 'Full-Stack & Web',
+  systems: 'Systems & Infrastructure',
+  ai: 'AI & Data Pipelines',
   research: 'Research & Writing',
   networking: 'Networking',
   support: 'IT Support',
   data: 'Data Management',
-  web: 'Web Development',
 };
 
-// Convenience helpers used by /projects pages
-export function getProjectBySlug(slug: string): Project | undefined {
-  return projects.find((p) => p.slug === slug);
+/**
+ * Single source of truth for project status presentation.
+ *
+ * Previously this map was duplicated (and diverged) in ProjectsBrowser,
+ * Projects, and the case-study page. Typing it as `Record<ProjectStatus, …>`
+ * makes TypeScript flag any new status value that isn't handled here, instead
+ * of shipping `undefined` into a `.tone` lookup and white-screening the page.
+ */
+export const projectStatusMeta: Record<ProjectStatus, { label: string; tone: string }> = {
+  live: { label: 'Live', tone: 'border-accent text-accent' },
+  completed: { label: 'Completed', tone: 'border-text-primary text-text-primary' },
+  archived: { label: 'Archived', tone: 'border-text-tertiary text-text-tertiary' },
+  'in-progress': { label: 'In Progress', tone: 'border-accent text-accent' },
+};
+
+/** Lookup helper that degrades gracefully if a status ever slips through. */
+export function getStatusMeta(status: ProjectStatus): { label: string; tone: string } {
+  return projectStatusMeta[status] ?? { label: status, tone: 'border-border text-text-secondary' };
 }
+
+// Convenience helpers used by /projects pages.
+// `cache` dedupes these across generateMetadata + the page render + related
+// lookups within a single request, so a case study does 1 scan, not 3.
+export const getProjectBySlug = cache((slug: string): Project | undefined =>
+  projects.find((p) => p.slug === slug),
+);
 
 export function getProjectSlugs(): string[] {
   return projects.map((p) => p.slug);

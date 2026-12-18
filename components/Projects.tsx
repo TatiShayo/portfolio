@@ -3,8 +3,8 @@
 import { useRef } from 'react';
 import Link from 'next/link';
 import { motion, useInView } from 'framer-motion';
-import { ArrowUpRight, ArrowRight, Star } from 'lucide-react';
-import { projects } from '@/lib/content';
+import { ArrowUpRight, ArrowRight } from 'lucide-react';
+import { projects, projectCategories, getStatusMeta } from '@/lib/content';
 import SectionHeading from '@/components/SectionHeading';
 import TiltCard from '@/components/TiltCard';
 
@@ -21,23 +21,14 @@ const itemVariants = {
   }),
 };
 
-const statusTone: Record<string, string> = {
-  live: 'border-accent text-accent',
-  completed: 'border-text-primary text-text-primary',
-  archived: 'border-text-tertiary text-text-tertiary',
-  'in-progress': 'border-accent text-accent',
-};
-
-const statusLabel: Record<string, string> = {
-  live: 'Live',
-  completed: 'Completed',
-  archived: 'Archived',
-  'in-progress': 'In Progress',
-};
+// The section is titled "Featured Projects", so it must actually filter.
+// It previously rendered every project, making the heading a lie the moment a
+// non-featured entry existed in the data.
+const featuredProjects = projects.filter((p) => p.featured);
 
 export default function Projects() {
   const sectionRef = useRef<HTMLDivElement>(null);
-  const isInView = useInView(sectionRef, { once: false, margin: '-100px' });
+  const isInView = useInView(sectionRef, { once: true, margin: '-100px' });
 
   return (
     <>
@@ -51,7 +42,7 @@ export default function Projects() {
         <div className="px-4 max-w-6xl mx-auto mb-6 flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-text-tertiary">
             <span>Scroll sideways</span>
-            <ArrowRight className="h-3 w-3" />
+            <ArrowRight className="h-3 w-3" aria-hidden="true" />
             <span className="hidden sm:inline">· cards link to full case studies</span>
           </div>
           <Link
@@ -59,14 +50,21 @@ export default function Projects() {
             className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-text-primary hover:text-accent transition-colors font-bold"
           >
             View all projects
-            <ArrowUpRight className="h-3 w-3" />
+            <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
           </Link>
         </div>
 
-        {/* Horizontal scroll container */}
-        <div className="overflow-x-auto overflow-y-hidden pb-6 scrollbar-hide">
+        {/* Horizontal scroll container. A scroll container with no keyboard
+            affordance fails WCAG 2.1.1 — give it a focusable, labelled role so
+            arrow keys work once it receives focus. */}
+        <div
+          role="region"
+          aria-label="Featured projects, horizontally scrollable"
+          tabIndex={0}
+          className="overflow-x-auto overflow-y-hidden pb-6 scrollbar-hide focus-ring"
+        >
           <div className="flex gap-6 px-4 md:px-[max(1rem,calc((100vw-72rem)/2+1rem))]">
-            {projects.map((project, index) => (
+            {featuredProjects.map((project, index) => (
               <motion.div
                 key={project.slug}
                 custom={index}
@@ -86,13 +84,10 @@ export default function Projects() {
                       <div className="flex items-center justify-between pb-3 border-b border-border mb-4">
                         <div className="flex items-center gap-2">
                           <span className="font-mono text-[10px] uppercase tracking-widest text-text-tertiary">
-                            Project {String(index + 1).padStart(2, '0')}
+                            {projectCategories[project.category]}
                           </span>
-                          {project.featured && (
-                            <Star className="h-3 w-3 text-accent" aria-label="Featured" />
-                          )}
                         </div>
-                        <ArrowUpRight className="h-4 w-4 text-text-tertiary group-hover:text-accent group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                        <ArrowUpRight className="h-4 w-4 text-text-tertiary group-hover:text-accent group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" aria-hidden="true" />
                       </div>
 
                       <h3 className="text-base font-black font-heading uppercase text-text-primary mb-3 group-hover:text-accent transition-colors">
@@ -119,9 +114,9 @@ export default function Projects() {
 
                       <div className="flex items-center justify-between pt-3 border-t border-border">
                         <span
-                          className={`font-mono text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 border ${statusTone[project.status]}`}
+                          className={`font-mono text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 border ${getStatusMeta(project.status).tone}`}
                         >
-                          {statusLabel[project.status]}
+                          {getStatusMeta(project.status).label}
                         </span>
                         <span className="font-mono text-[10px] uppercase tracking-wider text-text-tertiary group-hover:text-accent transition-colors">
                           Read →
