@@ -4,7 +4,9 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import { navLinks } from '@/lib/content';
+import { useCommandPalette } from '@/lib/command-palette';
 import ThemeToggle from './ThemeToggle';
+import ScrollProgress from './ScrollProgress';
 
 export default function Nav() {
   const [activeSection, setActiveSection] = useState('hero');
@@ -62,12 +64,16 @@ export default function Nav() {
     }
   };
 
+  const { toggle } = useCommandPalette();
+
   return (
-    <nav
+    <>
+      <ScrollProgress />
+      <nav
       aria-label="Primary"
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled
-          ? 'bg-bg-primary/80 backdrop-blur-lg border-b border-border/50 shadow-lg shadow-black/10'
+          ? 'bg-bg-primary/80 backdrop-blur-lg border-b border-border-strong shadow-lg shadow-black/10'
           : 'bg-transparent'
       }`}
     >
@@ -99,7 +105,7 @@ export default function Nav() {
                     handleClick(link.href);
                   }}
                   className={`relative px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
-                    isActive ? 'text-accent' : 'text-text-secondary hover:text-text-primary'
+                    isActive ? 'text-accent-on font-semibold' : 'text-text-secondary hover:text-text-primary'
                   }`}
                   aria-current={isActive ? 'page' : undefined}
                 >
@@ -107,7 +113,7 @@ export default function Nav() {
                   {isActive && (
                     <motion.span
                       layoutId="nav-indicator"
-                      className="absolute inset-0 rounded-lg bg-accent/10 -z-10"
+                      className="absolute inset-0 rounded-lg bg-accent -z-10"
                       transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                     />
                   )}
@@ -118,14 +124,9 @@ export default function Nav() {
             {/* Cmd+K hint */}
             <button
               type="button"
-              onClick={() => {
-                // Synthesize Cmd+K so CommandPalette opens
-                window.dispatchEvent(
-                  new KeyboardEvent('keydown', { key: 'k', metaKey: true }),
-                );
-              }}
+              onClick={toggle}
               aria-label="Open command palette"
-              className="ml-2 hidden lg:inline-flex items-center gap-1.5 px-2 py-1 border border-border text-[10px] font-mono uppercase tracking-widest text-text-tertiary hover:text-accent hover:border-accent transition-colors"
+              className="ml-2 hidden lg:inline-flex items-center gap-1.5 px-2 py-1 border border-border-strong text-[10px] font-mono uppercase tracking-widest text-text-tertiary hover:text-accent hover:border-accent transition-colors"
             >
               <kbd className="font-mono">⌘K</kbd>
               <span>menu</span>
@@ -189,5 +190,6 @@ export default function Nav() {
         )}
       </AnimatePresence>
     </nav>
+    </>
   );
 }

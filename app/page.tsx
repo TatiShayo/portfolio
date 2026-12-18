@@ -1,10 +1,9 @@
-'use client';
-
-import { motion } from 'framer-motion';
 import dynamic from 'next/dynamic';
 import Hero from '@/components/Hero';
 import MarqueeTicker from '@/components/MarqueeTicker';
 import StatsCounter from '@/components/StatsCounter';
+
+// Below-fold sections are lazy-loaded so they stay out of the initial bundle.
 
 const About = dynamic(() => import('@/components/About'));
 const Skills = dynamic(() => import('@/components/Skills'));
@@ -14,35 +13,43 @@ const Experience = dynamic(() => import('@/components/Experience'));
 const Contact = dynamic(() => import('@/components/Contact'));
 const InteractiveShell = dynamic(() => import('@/components/InteractiveShell'));
 
+// Identity / positioning — repeated twice in opposite directions for the
+// editorial double marquee.
 const marqueeItems = [
-  'IT Professional',
-  'Researcher',
-  'Network Admin',
+  'Systems Engineer',
+  'Full-Stack Developer',
+  'Rust & Go',
+  'Python & AI',
+  'Next.js & TypeScript',
   'Cisco CCNA',
-  'Technical Support',
-  'Problem Solver',
   'Nairobi, Kenya',
   'Available for Work',
 ];
 
 // Second row scrolls the opposite way — services / capabilities.
 const marqueeItemsAlt = [
-  'IT Support',
+  'Distributed Systems',
+  'Full-Stack Web Apps',
+  'AI & Data Pipelines',
   'Network Admin',
+  'IT Support & Security',
   'Research & Writing',
-  'Cisco CCNA',
-  'Technical Documentation',
-  'Problem Solver',
 ];
 
+/**
+ * Server Component.
+ *
+ * This was `'use client'` + a framer-motion `<motion.main>` fade, which forced
+ * the whole page shell through the JS bundle and gated a 0.4s opacity
+ * animation on top of the loading screen. The fade is now a CSS keyframe
+ * (see globals.css `.page-enter`), so the shell ships as markup and the
+ * client islands stay isolated.
+ */
 export default function Home() {
   return (
-    <motion.main
+    <main
       id="hero-main"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.4, ease: 'easeOut' }}
-      className="pb-16 md:pb-0" /* padding for mobile bottom nav */
+      className="page-enter pb-16 md:pb-0" /* padding for mobile bottom nav */
     >
       <Hero />
       <MarqueeTicker items={marqueeItems} speed={25} />
@@ -55,6 +62,6 @@ export default function Home() {
       <InteractiveShell />
       <Testimonials />
       <Contact />
-    </motion.main>
+    </main>
   );
 }

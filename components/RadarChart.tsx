@@ -133,7 +133,7 @@ export default function RadarChart() {
             const textOffset = 15;
             const textX = cx + (r + textOffset) * Math.cos(angle);
             const textY = cy + (r + textOffset) * Math.sin(angle);
-            
+
             // Text alignment based on angle
             let textAnchor: 'middle' | 'start' | 'end' = 'middle';
             if (Math.cos(angle) > 0.1) textAnchor = 'start';
@@ -147,17 +147,30 @@ export default function RadarChart() {
             const isHovered = hoveredIndex === i;
 
             return (
-              <g key={i}>
+              // The vertex is a real control now: focusable, activatable, and
+              // it drives the same readout the mouse did — the "Hover points
+              // to explore" affordance was previously mouse-only and unreachable
+              // by keyboard or screen reader.
+              <g
+                key={d.axis}
+                role="button"
+                tabIndex={0}
+                aria-label={d.fullLabel}
+                onMouseEnter={() => setHoveredIndex(i)}
+                onMouseLeave={() => setHoveredIndex(null)}
+                onFocus={() => setHoveredIndex(i)}
+                onBlur={() => setHoveredIndex(null)}
+                onClick={() => setHoveredIndex(i)}
+                className="cursor-pointer"
+              >
                 <text
                   x={textX}
                   y={textY}
                   dy={dy}
                   textAnchor={textAnchor}
-                  className={`font-mono text-[9px] uppercase tracking-wider font-bold transition-colors duration-200 cursor-pointer ${
+                  className={`font-mono text-[9px] uppercase tracking-wider font-bold transition-colors duration-200 pointer-events-none ${
                     isHovered ? 'fill-accent' : 'fill-text-secondary'
                   }`}
-                  onMouseEnter={() => setHoveredIndex(i)}
-                  onMouseLeave={() => setHoveredIndex(null)}
                 >
                   {d.axis}
                 </text>
@@ -198,6 +211,8 @@ export default function RadarChart() {
                 <motion.circle
                   cx={x}
                   cy={y}
+                  r={4}
+                  initial={{ r: 4 }}
                   animate={{
                     r: isHovered ? 6 : 4,
                   }}
@@ -211,8 +226,13 @@ export default function RadarChart() {
           })}
         </svg>
 
-        {/* Center label when hovering */}
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+        {/* Readout — announced politely so keyboard/AT users hear the result
+            of focusing a vertex, and the copy no longer tells them to do
+            something only a mouse can do. */}
+        <div
+          aria-live="polite"
+          className="absolute inset-0 flex items-center justify-center pointer-events-none"
+        >
           {hoveredIndex !== null ? (
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
@@ -223,7 +243,7 @@ export default function RadarChart() {
             </motion.div>
           ) : (
             <div className="text-center select-none font-mono text-[7px] text-text-tertiary/40 uppercase tracking-[0.2em]">
-              Hover points<br />to explore
+              Focus or hover points<br />to explore
             </div>
           )}
         </div>

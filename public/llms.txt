@@ -1,0 +1,41 @@
+# Tati Baraka Shayo
+
+> Systems & Full-Stack Software Engineer, IT Specialist, and Independent Researcher based in Nairobi, Kenya.
+
+## Overview
+- **Name**: Tati Baraka Shayo
+- **Location**: Kasarani, Nairobi, Kenya
+- **Focus**: Production software and infrastructure across Rust, Go, Python, and TypeScript/Next.js, backed by hands-on IT support, Cisco CCNA networking, IT security, and technical research.
+- **Website**: https://tatishayo.com
+- **Resume / CV**: https://tatishayo.com/cv (PDF: https://tatishayo.com/TATI%20BARAKA%20SHAYO%20CV.pdf)
+- **Structured Resume JSON**: https://tatishayo.com/api/resume.json
+
+## Core Skills
+- **Languages & Frameworks**: TypeScript, React, Next.js, Rust, Go, Python, SQL, Tailwind CSS
+- **Systems & Infrastructure**: Distributed systems, HNSW vector search, partitioned commit logs, Merkle trees, Cisco CCNA networking, VLAN/OSPF, Windows OS, IT security & data backup
+- **AI & Data**: Structured LLM extraction, PII redaction & synthetic data pipelines, multi-agent observability & evaluation
+- **Research & Writing**: Technical documentation, source verification, long-form analytical research
+
+## Projects (12)
+
+### Flagship Engineering Projects
+1. **ChamaVault** (`/projects/chamavault`) — Double-entry fintech platform for Kenyan investment groups (Chamas) built with Next.js, TypeScript, Rust ledger engine, Supabase, and PostgreSQL. [Status: Live]
+2. **VectorDB** (`/projects/vectordb`) — Embedded high-performance vector database in Go with HNSW approximate nearest-neighbor search and WAL crash recovery. [Status: Completed]
+3. **MiniBroker** (`/projects/minibroker`) — Fault-tolerant distributed message broker in Rust with partitioned append-only commit logs, consumer groups, and async Tokio TCP transport. [Status: Completed]
+4. **ContractGuard** (`/projects/contractguard`) — Python AI legal-document analyzer for clause extraction, risk scoring, and playbook compliance using FastAPI, Pydantic, and PyMuPDF. [Status: Live]
+5. **ChainProof** (`/projects/chainproof`) — Tamper-evident cryptographic audit log and SHA-256 Merkle-tree verification engine in Rust. [Status: Completed]
+6. **PrivaForge** (`/projects/privaforge`) — Privacy-preserving PII redaction and synthetic dataset generation pipeline in Python. [Status: Completed]
+7. **BillFlow** (`/projects/billflow`) — Automated invoicing, recurring billing, and payment-tracking SaaS built with Next.js, TypeScript, and PostgreSQL. [Status: Completed]
+8. **AgentScope** (`/projects/agentscope`) — Observability, trace inspection, and regression evaluation toolkit for multi-agent LLM workflows (TypeScript, Python, Next.js, SQLite, OpenTelemetry). [Status: In Progress]
+
+### IT, Networking & Research Projects
+9. **Research & Analysis Portfolio** (`/projects/research-analysis-portfolio`) — Multi-year body of rigorously sourced technical and analytical research across technology, business, and policy. [Status: Live]
+10. **Network Infrastructure Analysis** (`/projects/network-infrastructure-analysis`) — Topology mapping, Wireshark traffic analysis, VLAN segmentation, and firewall hardening for a mid-sized organization. [Status: Completed]
+11. **IT Support Knowledge Base** (`/projects/it-support-knowledge-base`) — Symptom-indexed troubleshooting runbooks built during the TWASCO IT support internship (95%+ first-touch resolution). [Status: Completed]
+12. **Document Archive Digitization** (`/projects/document-archive-digitization`) — Categorization, OCR digitization, and tiered NTFS access control for 10,000+ corporate files at Oxygène Marketing Communications. [Status: Completed]
+
+## Contact
+- **Email**: tatibaraka@gmail.com
+- **GitHub**: https://github.com/tatibaraka
+- **LinkedIn**: https://linkedin.com/in/tatibaraka
+- **WhatsApp**: https://wa.me/254110018700
