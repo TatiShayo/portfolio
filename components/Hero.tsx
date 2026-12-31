@@ -183,10 +183,9 @@ export default function Hero() {
               {/* Typed subtitle */}
               <motion.div
                 variants={itemVariants}
-                className="flex items-center gap-3 font-mono text-sm md:text-base text-text-secondary border-l-2 border-border pl-4"
+                className="flex flex-wrap items-center gap-2 font-mono text-sm md:text-base text-text-secondary border-l-2 border-border pl-4"
               >
                 <span className="text-text-tertiary">&gt;</span>
-                <span>{bio.tagline.split('&')[0]} &amp; </span>
                 <span
                   ref={typedRef}
                   className="text-accent font-bold"
