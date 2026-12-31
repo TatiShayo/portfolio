@@ -47,7 +47,9 @@ const itemVariants = {
 
 export default function Skills() {
   const sectionRef = useRef<HTMLDivElement>(null);
-  const isInView = useInView(sectionRef, { once: false, margin: '-100px' });
+  // once: true — re-running the reveal (and the 0.8s bar tweens) on every
+  // scroll pass made content blink out when scrolling back up.
+  const isInView = useInView(sectionRef, { once: true, margin: '-100px' });
 
   const groupedSkills = categoryKeys.reduce<Record<string, typeof skills>>(
     (acc, key) => {
@@ -104,7 +106,7 @@ export default function Skills() {
 
                     {/* Skills Grid */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      {groupSkills.map((skill, idx) => (
+                      {groupSkills.map((skill) => (
                         <motion.div
                           key={skill.name}
                           variants={itemVariants}
@@ -117,15 +119,20 @@ export default function Skills() {
                             <span className="font-mono text-[10px] font-bold text-accent">{skill.level}%</span>
                           </div>
 
-                          {/* Progress bar */}
-                          <div className="h-1 bg-bg-secondary border border-border/20">
+                          {/* Progress bar. The numeric value is already printed
+                              above, so the bar is marked decorative rather than
+                              exposing a second, unlabelled reading of it. */}
+                          <div
+                            role="progressbar"
+                            aria-hidden="true"
+                            className="h-1 bg-bg-secondary border border-border-strong"
+                          >
                             <motion.div
                               className="h-full bg-text-primary group-hover:bg-accent transition-colors"
                               initial={{ width: 0 }}
                               animate={isInView ? { width: `${skill.level}%` } : { width: 0 }}
                               transition={{
                                 duration: 0.8,
-                                delay: 0.1 + idx * 0.05,
                                 ease: 'easeOut',
                               }}
                             />

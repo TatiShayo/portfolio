@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, Download, FileJson } from 'lucide-react';
 import { bio, skills, experience, education } from '@/lib/content';
-import { breadcrumbJsonLd } from '@/lib/schema';
+import { breadcrumbJsonLd, cvProfileJsonLd } from '@/lib/schema';
 import JsonLd from '@/components/JsonLd';
 import PrintButton from '@/components/PrintButton';
 
@@ -26,6 +26,7 @@ export default function CvPage() {
           { name: 'CV', path: '/cv' },
         ])}
       />
+      <JsonLd data={cvProfileJsonLd()} />
       <div className="max-w-3xl mx-auto">
         {/* Tools row — hidden on print */}
         <div className="no-print flex items-center justify-between gap-3 mb-6">

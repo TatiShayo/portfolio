@@ -14,8 +14,9 @@ export default function Footer() {
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-          {/* Copyright */}
-          <p className="text-[11px] text-text-tertiary uppercase tracking-widest">
+          {/* suppressHydrationWarning: the year is computed during SSR and can
+              differ from the client's at a New Year boundary. */}
+          <p className="text-[11px] text-text-tertiary uppercase tracking-widest" suppressHydrationWarning>
             &copy; {currentYear} Tati Baraka Shayo
           </p>
 

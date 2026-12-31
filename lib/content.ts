@@ -73,7 +73,7 @@ export interface Education {
 // ── Bio ──
 export const bio = {
   name: 'Tati Baraka Shayo',
-  tagline: 'Systems & Full-Stack Engineer · IT Researcher',
+  tagline: 'Web Designer · Cybersecurity · AI & Agent Automation',
   location: 'Kasarani, Nairobi, Kenya',
   email: 'tatibaraka@gmail.com',
   phone: '+254 110 018 700',
@@ -81,23 +81,25 @@ export const bio = {
   cvUrl: '/TATI%20BARAKA%20SHAYO%20CV.pdf',
   // Keep in sync with the real file in public/ (219,716 bytes ≈ 215 KB).
   cvLabel: 'PDF · 215 KB',
-  summary: `Systems and full-stack software engineer, IT specialist, and independent researcher based in Nairobi. I build production applications and infrastructure across Rust, Go, Python, and TypeScript/Next.js — backed by hands-on experience in network administration, IT security, and technical documentation.`,
+  summary: `Web designer, systems & full-stack software engineer, cybersecurity practitioner, and AI agent automation builder based in Nairobi. I design and ship fast, hardened web platforms and autonomous AI workflows across TypeScript/Next.js, Python, Rust, and Go.`,
   longBio: [
-    "I'm a software engineer, IT professional, and independent researcher based in Nairobi, Kenya. My work spans low-level systems in Rust and Go, AI and privacy pipelines in Python, and full-stack web platforms in TypeScript and Next.js.",
-    "Alongside shipping multi-language flagship projects like ChamaVault, VectorDB, MiniBroker, and ContractGuard, my background includes frontline IT support at Thika Water and Sewerage Company, document archive digitization at Oxygène Marketing Communications, and years of independent technical research.",
-    "I'm driven by a commitment to reliability, clear architecture, and using technology to solve real problems — whether that's a double-entry ledger engine, a fault-tolerant message broker, or a well-sourced technical report.",
+    "I'm a web designer, software engineer, cybersecurity practitioner, and AI agent automation specialist based in Nairobi, Kenya. My work spans luxury client websites, OWASP-hardened infrastructure, autonomous multi-agent AI pipelines in Python, and low-level systems in Rust and Go.",
+    "Alongside shipping live client work like saxophonekenya.com and multi-language engineering projects including ChamaVault, AgentScope, VectorDB, and ContractGuard, my background covers frontline IT support at Thika Water and Sewerage Company, Cisco CCNA networking, and years of independent technical research.",
+    "I build for speed, security, and real business outcomes: whether that's a conversion-focused brand website with zero layout shift, a strict CSP and automated test pipeline, or an AI workflow that saves hours every week.",
   ].join('\n\n'),
 };
 
 // ── Skills ──
 export const skills: Skill[] = [
+  { name: 'Web Design & UI/UX Engineering', level: 94, category: 'technical' },
+  { name: 'AI & Agent Automation', level: 92, category: 'technical' },
+  { name: 'Cybersecurity & OWASP Hardening', level: 88, category: 'technical' },
   { name: 'TypeScript, React & Next.js', level: 92, category: 'technical' },
+  { name: 'Python & AI / Data Pipelines', level: 90, category: 'technical' },
   { name: 'Rust & Systems Programming', level: 86, category: 'technical' },
   { name: 'Go & Distributed Infrastructure', level: 85, category: 'technical' },
-  { name: 'Python & AI / Data Pipelines', level: 90, category: 'technical' },
-  { name: 'IT Support & Troubleshooting', level: 92, category: 'technical' },
   { name: 'Network Administration & CCNA', level: 85, category: 'technical' },
-  { name: 'IT Security & Data Backup', level: 82, category: 'technical' },
+  { name: 'IT Support & Troubleshooting', level: 92, category: 'technical' },
   { name: 'Technical Documentation', level: 88, category: 'technical' },
   { name: 'Research & Technical Writing', level: 95, category: 'writing' },
   { name: 'Source Verification & Analysis', level: 95, category: 'writing' },
@@ -192,6 +194,43 @@ export const education: Education[] = [
 // Rich case-study data — each project has its own /projects/[slug] page.
 // Omit `link`/`github` when not yet public; the UI hides those buttons.
 export const projects: Project[] = [
+  {
+    slug: 'saxophone-kenya',
+    title: 'Frederic Sax Ke (saxophonekenya.com)',
+    tagline: 'Luxury editorial web design, live Google Calendar booking engine, and OWASP-hardened static architecture for Nairobi\'s premier live saxophonist.',
+    description:
+      'Bespoke client website engineered in zero-framework HTML5/CSS3/ES Modules with real-time Google Calendar ICS sync, vanilla React Bits motion effects, strict CSP headers, and 106 automated CI checks.',
+    longDescription:
+      'Frederic Sax Ke needed a luxury booking website capable of converting high-society wedding and corporate gala enquiries across Kenya and East Africa without paying recurring CMS fees or sacrificing speed. I designed and engineered a custom Obsidian Black & Sandstone Camel editorial platform with a live serverless Google Calendar sync API, direct WhatsApp booking dispatch, strict OWASP security headers, and WCAG 2.2 AA accessibility.',
+    category: 'web',
+    tags: ['Web Design', 'Cybersecurity', 'SEO & AI', 'Live Client'],
+    stack: ['HTML5', 'CSS3', 'ES Modules', 'Vercel Functions', 'Playwright', 'axe-core', 'Python CI'],
+    role: 'Web designer, security engineer & automation lead',
+    duration: '2026',
+    status: 'live',
+    featured: true,
+    link: 'https://saxophonekenya.com',
+    datePublished: '2026-12-30',
+    dateModified: '2026-12-31',
+    problem:
+      'High-end live performers often rely on Instagram DMs alone, losing corporate and destination wedding leads due to unclear availability, slow mobile media, and poor Google/AI search visibility.',
+    approach: [
+      { label: 'Editorial design & motion', detail: 'Crafted a custom dark-luxury design system with portrait-optimized hero video, vanilla ports of React Bits effects (SpotlightCard, GlareHover, ShinyText, BlurText, Magnet), and full prefers-reduced-motion compliance.' },
+      { label: 'Live calendar sync', detail: 'Built a hardened Vercel Serverless Function (/api/calendar) that parses private Google Calendar ICS feeds with RRULE expansion and blocks already-booked dates across both the home calendar and rate-card booking modal.' },
+      { label: 'Cybersecurity & privacy', detail: 'Enforced strict CSP, HSTS, COOP/CORP, zero innerHTML sinks, zero inline scripts/styles, RFC 9116 security.txt, and consent-gated GA4 analytics.' },
+      { label: 'Automated quality gate', detail: 'Backed every deploy with 106 Python HTML/security tests, 6 Node calendar tests, and Playwright + axe-core WCAG 2.2 AA audits across 8 viewports.' },
+    ],
+    outcomes: [
+      { metric: '1.68s Mobile LCP', detail: 'Sub-2s Largest Contentful Paint and 0.004 CLS on 390px mobile with WebP/H.264 media.' },
+      { metric: '106 / 106 CI Checks', detail: 'Zero axe-core accessibility violations, zero CSP errors, and automated pre-deploy validation.' },
+      { metric: 'Live Calendar Sync', detail: 'Zero-code availability updates straight from Google Calendar into the booking engine.' },
+    ],
+    lessons: [
+      'Vanilla ES Modules and careful media compression beat heavy frameworks on mobile LCP and long-term maintenance.',
+      'Automated security and accessibility gates catch regressions before they ever reach a client production URL.',
+      'Pairing human-focused editorial copy with clean JSON-LD and llms.txt makes a client site discoverable in both Google and AI search.',
+    ],
+  },
   {
     slug: 'chamavault',
     title: 'ChamaVault',

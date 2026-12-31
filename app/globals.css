@@ -11,7 +11,16 @@
   --color-text-tertiary: var(--theme-text-tertiary);
   --color-accent: var(--theme-accent);
   --color-accent-hover: var(--theme-accent-hover);
+  /* Foreground that is legible when placed on top of `--color-accent`.
+     Must stay theme-aware: the accent flips dark↔light between themes, so a
+     hardcoded `text-white` reads at ~1.9:1 in dark mode (WCAG 1.4.3 fail). */
+  --color-accent-on: var(--theme-accent-on);
   --color-border: var(--theme-border);
+  /* Slightly stronger than `--color-border` — used for the visual boundary of
+     interactive components, which WCAG 1.4.11 requires at ≥3:1 against the
+     adjacent background. In dark mode `--theme-border` (#333 on #141414)
+     measures ~1.46:1 and is effectively invisible. */
+  --color-border-strong: var(--theme-border-strong);
 
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-heading: var(--font-space-grotesk), system-ui, sans-serif;
@@ -34,7 +43,9 @@
   --theme-text-tertiary: #6e6862; /* ≥4.5:1 on paper, still clearly tertiary */
   --theme-accent: #047857;
   --theme-accent-hover: #065f46;
+  --theme-accent-on: #ffffff; /* 5.5:1 on #047857 */
   --theme-border: #1c1917;
+  --theme-border-strong: #1c1917; /* 16.4:1 on white cards */
   --selection-fg: #ffffff;
 }
 
@@ -50,7 +61,11 @@ html.dark {
   --theme-text-tertiary: #8a8a8a;
   --theme-accent: #34d399;
   --theme-accent-hover: #10b981;
+  /* Dark ink on mint — #34d399 measures ~1.9:1 under white, so the
+     foreground on accent flips to near-black in dark mode instead. */
+  --theme-accent-on: #06251b;
   --theme-border: #333333;
+  --theme-border-strong: #6b6b6b; /* ~4.4:1 on #141414 cards */
   --selection-fg: #0c0c0c; /* dark ink on mint — white was ~1.8:1, illegible */
 }
 
@@ -72,6 +87,16 @@ html {
   text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
   accent-color: var(--color-accent); /* native checkboxes/radios/progress match brand */
+}
+
+/* Page entry — replaces the framer-motion opacity tween that used to sit on
+   the client bundle and stack on top of the loading screen. */
+@keyframes page-enter {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.page-enter {
+  animation: page-enter 0.3s ease-out both;
 }
 
 /* Firefox-only scrollbar colors — guarded so Chromium keeps the
@@ -253,6 +278,10 @@ body::before {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  /* The entry fade is a decoration — drop it entirely. */
+  .page-enter {
+    animation: none;
   }
 }
 

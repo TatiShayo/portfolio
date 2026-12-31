@@ -17,6 +17,30 @@ items appear first.
 
 ---
 
+## Shipped since v2 (do not re-plan these)
+
+| Item | Status |
+|------|--------|
+| BreadcrumbList / Article / CollectionPage JSON-LD | ✅ complete Article set (dates, image, inLanguage, Organization publisher) |
+| Terminal pipes (`cmd \| grep`) | ✅ stdout/stderr split, correct `head -N` / `-n 0` / `wc -l` |
+| Terminal theme variants (`term-theme`) | ✅ + prototype-safe lookup |
+| `vim` / `nano` / `cowsay` / `top` | ✅ + aliases now registered in `help`/`man`/Tab |
+| Keyboard-shortcut cheat sheet (`?`) | ✅ + real focus trap / restore |
+| `getProjectBySlug` lookups | ✅ wrapped in React `cache` |
+| Tertiary text contrast | ✅ ≥4.5:1 both themes |
+| Accent-on / border-strong tokens | ✅ new `--color-accent-on`, `--color-border-strong` |
+| Time-of-day greeting | ✅ in Hero |
+| `once: true` reveal animations | ✅ across all sections |
+| `hidden` reset control (focus preservation) | ✅ + `role="status"` live region |
+| `app/page.tsx` as Server Component | ✅ — 193 kB First Load JS |
+| Terminal prototype-chain crash | ✅ `Object.hasOwn` + ErrorBoundary |
+| Terminal Shift+Tab keyboard trap | ✅ |
+| Soft-404 on unknown project slugs | ✅ `notFound()` + `dynamicParams = false` |
+| `furtherReading` on case studies | ✅ on 2 of 4 projects |
+| `lib/command-palette.ts` imperative API | ✅ replaces synthesised KeyboardEvent |
+
+---
+
 ## 0 · Non-code prerequisites Tati needs to do himself
 
 These are *blockers* on most of the items below — call them out before doing
@@ -474,6 +498,23 @@ A short list, because saying no is design too.
 - **Crypto / web3 buzzword integration** — adds noise, helps nothing.
 - **AI-generated portrait** — the real one is better.
 - **A second emoji-heavy hero variant** — keep it editorial.
+- **`once: false` reveal animations** — they look like a bug to anyone scrolling back up. Use `once: true`.
+
+## 15 · Lower-value items found by the v3 audit
+
+Smaller than a roadmap entry, but each is a real (if minor) defect.
+
+| Item | Where | Notes |
+|------|-------|-------|
+| `Nav` active-section observer ignores `#testimonials` and `#shell` | `components/Nav.tsx` | `navLinks` only lists 6 sections, so the shell/testimonials never highlight in the nav. Add them or accept the gap. |
+| `MobileBottomNav` uses the same 6 sections | `components/MobileBottomNav.tsx` | Same root cause as above. |
+| No `og:image` variants per route | `app/opengraph-image.tsx` | Every route inherits the home card. A per-case-study image built from `title`/`tagline` would improve share previews. |
+| `radarData` is a second copy of the skills data | `components/RadarChart.tsx` | `skills` in `lib/content.ts` and the chart's 6 axes can drift. Derive the chart from `skills`. |
+| `web` category is unreachable in `lib/content.ts` | `lib/content.ts`, `components/ProjectArt.tsx` | No project uses it, so `webMotif` and the category chip are dead until one does. |
+| `.env.example` has no `NEXT_PUBLIC_SITE_URL` warning for the fallback | `lib/site.ts` | The `tatibaraka.vercel.app` fallback silently produces wrong canonicals. Consider throwing in production when unset. |
+| No `/privacy` page | `ROADMAP.md §7` | Still listed as P2 in the security section below. |
+| No RSS feed | `ROADMAP.md §1` | Still P2. |
+| No `/blog` | `ROADMAP.md §1` | Still the single biggest SEO unlock (P0). |
 
 ---
 
@@ -491,5 +532,6 @@ data tell you what to build next.
 
 ---
 
-*Document last updated alongside the v2 shipping commit. Bump the "last
+*Document last updated alongside the v3 audit-and-fix commit. Bump the "last
 updated" line at the top of this file when changes land.*
+

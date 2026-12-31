@@ -1,17 +1,29 @@
 'use client';
 
-import { useState, useEffect, useRef, FormEvent, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Terminal as TerminalIcon, Shield, Square } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { bio, skills, experience, projects, education } from '@/lib/content';
 
 interface LogLine {
+  id: number;
   text: string;
   type: 'input' | 'output' | 'error' | 'success' | 'system';
 }
 
+/** Discriminated result so "clear the screen" isn't smuggled through as text. */
+export interface CommandResult {
+  clear?: boolean;
+  lines: LogLine[];
+}
+
 const HISTORY_KEY = 'tati-terminal-history-v1';
 const HISTORY_MAX = 50;
+/** Cap on rendered log lines — the on-screen buffer is append-only, so it must
+ *  be trimmed or a long session grows the DOM without bound. */
+const LOG_MAX = 400;
 const TERM_THEME_KEY = 'tati-terminal-theme-v1';
 
 // ── Retro terminal color themes (term-theme command) ──────────────────────
@@ -21,6 +33,46 @@ const TERM_THEMES: Record<string, { bg: string; fg: string; dim: string }> = {
   green: { bg: '#0a0a0a', fg: '#33ff66', dim: '#1a8a3a' },
   white: { bg: '#0a0a0a', fg: '#f0f0f0', dim: '#8a8a8a' },
 };
+
+const TERM_THEME_NAMES = ['default', ...Object.keys(TERM_THEMES)];
+
+/** Own-property check — never let `term-theme toString` resolve via Object.prototype. */
+function isTermTheme(arg: string): arg is 'default' | keyof typeof TERM_THEMES {
+  return arg === 'default' || Object.hasOwn(TERM_THEMES, arg);
+}
+
+/** Own-property check for the fake filesystem, same prototype hazard as above. */
+function readFsFile(name: string): string | undefined {
+  return Object.hasOwn(FS, name) ? FS[name] : undefined;
+}
+
+/** Best-effort browser name + version from navigator.userAgent. */
+function detectBrowser(): string {
+  const ua = navigator.userAgent;
+  const m = ua.match(/(Edg|OPR|Firefox|Chrome|Safari)\/([\d.]+)/);
+  if (!m) return 'unknown';
+  const name = m[1] === 'Edg' ? 'Edge' : m[1] === 'OPR' ? 'Opera' : m[1];
+  return `${name} ${m[2].split('.').slice(0, 2).join('.')}`;
+}
+
+/**
+ * Parse a line-count argument for head/tail.
+ * Handles `-n N`, bare `-N`, and a positional N. Anything unparseable or
+ * negative falls back to the default rather than silently becoming 10.
+ */
+function parseLineCount(parts: string[], fallback = 10): number {
+  const dashIdx = parts.indexOf('-n');
+  let raw: string | undefined;
+  if (dashIdx >= 0) {
+    raw = parts[dashIdx + 1];
+  } else if (parts[1] && /^-\d+$/.test(parts[1])) {
+    raw = parts[1].slice(1);
+  } else if (parts[1] !== undefined && !parts[1].startsWith('-')) {
+    raw = parts[1];
+  }
+  const n = raw === undefined ? fallback : Number(raw);
+  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : fallback;
+}
 
 // ── Pipe filters: cmd | grep x | head -n 3 | wc -l ────────────────────────
 function applyPipeFilter(text: string, segment: string): string | null {
@@ -39,15 +91,16 @@ function applyPipeFilter(text: string, segment: string): string | null {
         .join('\n');
     }
     case 'head': {
-      const n = Number(parts[parts.indexOf('-n') + 1] || parts[1]) || 10;
-      return lines.slice(0, n).join('\n');
+      return lines.slice(0, parseLineCount(parts)).join('\n');
     }
     case 'tail': {
-      const n = Number(parts[parts.indexOf('-n') + 1] || parts[1]) || 10;
-      return lines.slice(-n).join('\n');
+      const n = parseLineCount(parts);
+      return (n === 0 ? [] : lines.slice(-n)).join('\n');
     }
     case 'wc': {
-      if (parts.includes('-l')) return String(lines.length);
+      // POSIX `wc -l` counts newline characters, so text without a trailing
+      // newline yields 0 — not `split('\n').length`, which is always ≥ 1.
+      if (parts.includes('-l')) return String(text ? lines.length - 1 : 0);
       const words = text.split(/\s+/).filter(Boolean).length;
       return `${lines.length} lines · ${words} words · ${text.length} chars`;
     }
@@ -103,7 +156,7 @@ const TOP_OUTPUT = `  PID  COMMAND              %CPU  %MEM
 
 // ── Static fake filesystem for ls/cat/tree ────────────────────────────────
 const FS: Record<string, string> = {
-  'about.txt': bio.summary + '\n\nLocation: ' + bio.location,
+  'about.txt': `${bio.name}\n${bio.tagline}\n\n${bio.summary}\n\nLocation: ${bio.location}`,
   'resume.txt':
     'Resume → /TATI BARAKA SHAYO CV.pdf\nUse the "cv" command to download it.',
   'contact.txt':
@@ -168,10 +221,11 @@ const COMMANDS: CommandSpec[] = [
   { name: 'clear', synopsis: 'clear the screen', group: 'system' },
   { name: 'history', synopsis: 'show command history', group: 'system' },
   { name: 'banner', synopsis: 'show ASCII banner', group: 'system' },
+  { name: 'motd', synopsis: 'alias for banner — message of the day', group: 'system' },
   { name: 'neofetch', synopsis: 'print system / portfolio info', group: 'system' },
   { name: 'date', synopsis: 'current Nairobi time (EAT)', group: 'system' },
   { name: 'echo', synopsis: 'echo <text> — print what you type', group: 'system' },
-  { name: 'theme', synopsis: 'theme <light|dark|toggle> — switch theme', group: 'system' },
+  { name: 'theme', synopsis: 'theme [light|dark|system|toggle] — switch theme', group: 'system' },
   { name: 'term-theme', synopsis: 'term-theme <default|amber|green|white> — retro shell colors', group: 'system' },
 
   { name: 'about', synopsis: 'biography summary', group: 'info' },
@@ -196,11 +250,14 @@ const COMMANDS: CommandSpec[] = [
   { name: 'matrix', synopsis: 'toggle matrix rain', group: 'fun' },
   { name: 'joke', synopsis: 'random tech joke', group: 'fun' },
   { name: 'fortune', synopsis: 'random programming wisdom', group: 'fun' },
+  { name: 'quote', synopsis: 'alias for fortune', group: 'fun' },
   { name: 'weather', synopsis: 'weather in Nairobi (best-effort)', group: 'fun' },
   { name: 'sudo', synopsis: 'try `sudo hire tati`', group: 'fun' },
   { name: 'cowsay', synopsis: 'cowsay <text> — a cow says it', group: 'fun' },
   { name: 'top', synopsis: 'show running processes', group: 'fun' },
   { name: 'vim', synopsis: 'open the editor (good luck exiting)', group: 'fun' },
+  { name: 'nano', synopsis: 'alias for vim — same gag, fewer keystrokes', group: 'fun' },
+  { name: 'emacs', synopsis: 'alias for vim — for completionists', group: 'fun' },
 ];
 
 const COMMAND_NAMES = COMMANDS.map((c) => c.name);
@@ -228,21 +285,37 @@ export default function Terminal() {
   const [termTheme, setTermTheme] = useState<string>('default');
 
   const terminalEndRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const { theme, setTheme, resolvedTheme } = useTheme();
+  const logIdRef = useRef(0);
+  const { setTheme, resolvedTheme } = useTheme();
+  const router = useRouter();
+  const prefersReducedMotion = useReducedMotion();
+
+  const makeLine = useCallback((text: string, type: LogLine['type']): LogLine => {
+    logIdRef.current += 1;
+    return { id: logIdRef.current, text, type };
+  }, []);
 
   // ── Boot sequence + restore persistent input history ──────────────────
   useEffect(() => {
-    // Restore persistent input history
+    // Restore persistent input history. localStorage can be unavailable
+    // (private mode, blocked cookies) or hold tampered data — validate the
+    // shape before trusting it, or ArrowUp starts printing individual chars.
     try {
       const raw = localStorage.getItem(HISTORY_KEY);
-      if (raw) setPastInputs(JSON.parse(raw).slice(-HISTORY_MAX));
+      if (raw) {
+        const parsed: unknown = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          setPastInputs(parsed.filter((v): v is string => typeof v === 'string').slice(-HISTORY_MAX));
+        }
+      }
       const savedTheme = localStorage.getItem(TERM_THEME_KEY);
-      if (savedTheme && (savedTheme === 'default' || TERM_THEMES[savedTheme])) {
+      if (savedTheme && isTermTheme(savedTheme)) {
         setTermTheme(savedTheme);
       }
-    } catch { /* ignore */ }
+    } catch { /* ignore quota / parse / availability errors */ }
 
     // Boot lines, slowly typed
     const bootLines: { text: string; type: LogLine['type']; delay: number }[] = [
@@ -254,59 +327,72 @@ export default function Terminal() {
       { text: 'Welcome — type `help` to see commands, or `banner` for a logo.', type: 'output', delay: 0 },
     ];
 
-    let cancelled = false;
+    const timers: ReturnType<typeof setTimeout>[] = [];
     let acc = 0;
     bootLines.forEach((line) => {
       acc += line.delay;
-      setTimeout(() => {
-        if (cancelled) return;
-        setHistory((h) => [...h, { text: line.text, type: line.type }]);
-      }, acc);
+      timers.push(
+        setTimeout(() => {
+          setHistory((h) => [...h, makeLine(line.text, line.type)].slice(-LOG_MAX));
+        }, acc),
+      );
     });
-    setTimeout(() => {
-      if (!cancelled) setBooted(true);
-    }, acc + 50);
+    timers.push(setTimeout(() => setBooted(true), acc + 50));
 
-    return () => {
-      cancelled = true;
-    };
+    return () => timers.forEach(clearTimeout);
+    // makeLine is a stable useCallback([]) — safe to omit.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Auto-scroll
+  // Auto-scroll — only the terminal's own scroll container.
+  // `scrollIntoView` scrolls EVERY scrollable ancestor, which was dragging the
+  // whole page down to the shell on boot and on every command.
   useEffect(() => {
-    terminalEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    const el = scrollRef.current;
+    if (!el) return;
+    el.scrollTop = el.scrollHeight;
   }, [history]);
 
-  // Matrix rain effect
+  // Matrix rain effect — never auto-runs for users who ask for less motion.
   useEffect(() => {
-    if (!isMatrixActive || !canvasRef.current) return;
+    if (!isMatrixActive || prefersReducedMotion || !canvasRef.current) return;
     const canvas = canvasRef.current;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    const fontSize = 14;
+    let drops: number[] = [];
+
+    // Resize for both the CSS box and the device pixel ratio — setting
+    // canvas.width in CSS pixels left the rain blurry on HiDPI screens.
+    // `drops` must be rebuilt to match the new column count, otherwise the
+    // rain runs out of sync after any window resize.
     const scale = () => {
-      canvas.width = canvas.parentElement?.clientWidth || 500;
-      canvas.height = canvas.parentElement?.clientHeight || 300;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cssW = canvas.parentElement?.clientWidth || 500;
+      const cssH = canvas.parentElement?.clientHeight || 300;
+      canvas.width = Math.floor(cssW * dpr);
+      canvas.height = Math.floor(cssH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drops = Array.from({ length: Math.ceil(cssW / fontSize) }, () => 1);
     };
     scale();
     window.addEventListener('resize', scale);
 
     const chars =
       'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ0123456789ABCDEF'.split('');
-    const fontSize = 14;
-    const columns = Math.ceil(canvas.width / fontSize);
-    const drops: number[] = Array(columns).fill(1);
 
     const draw = () => {
+      const cssW = canvas.parentElement?.clientWidth || 500;
+      const cssH = canvas.parentElement?.clientHeight || 300;
       ctx.fillStyle = 'rgba(12, 12, 12, 0.06)';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillRect(0, 0, cssW, cssH);
       ctx.fillStyle = '#34d399';
       ctx.font = `${fontSize}px monospace`;
       for (let i = 0; i < drops.length; i++) {
         const text = chars[Math.floor(Math.random() * chars.length)];
         ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+        if (drops[i] * fontSize > cssH && Math.random() > 0.975) drops[i] = 0;
         drops[i]++;
       }
     };
@@ -319,7 +405,11 @@ export default function Terminal() {
   }, [isMatrixActive]);
 
   const focusInput = () => inputRef.current?.focus();
-  const print = useCallback((lines: LogLine[]) => setHistory((h) => [...h, ...lines]), []);
+
+  /** Append rendered lines, trimming the on-screen buffer to LOG_MAX. */
+  const append = useCallback((lines: LogLine[]) => {
+    setHistory((h) => [...h, ...lines].slice(-LOG_MAX));
+  }, []);
 
   // ── Help renderer ─────────────────────────────────────────────────────
   const renderHelp = useCallback((): string => {
@@ -359,7 +449,9 @@ export default function Terminal() {
       `${bio.name}`,
       '─────────────────────',
       `OS:        ${typeof navigator !== 'undefined' ? navigator.platform : 'unknown'}`,
-      `Browser:   ${typeof navigator !== 'undefined' ? navigator.userAgent.split(' ').slice(-1)[0] : 'unknown'}`,
+      // The UA string's *last* token is a version number, not a browser name —
+      // parse a known token instead so the label matches what's printed.
+      `Browser:   ${typeof navigator !== 'undefined' ? detectBrowser() : 'unknown'}`,
       `Theme:     ${resolvedTheme}`,
       `Location:  Nairobi, KE (EAT, UTC+3)`,
       `Role:      ${bio.tagline}`,
@@ -378,39 +470,54 @@ export default function Terminal() {
 
   // ── Tab autocomplete ──────────────────────────────────────────────────
   const handleTab = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    e.preventDefault();
+    // Shift+Tab must always move focus out of the input. Intercepting it made
+    // the terminal a keyboard trap (WCAG 2.1.2) — there was no way to leave.
+    if (e.shiftKey) return;
+
     const parts = inputVal.split(' ');
     const first = parts[0].toLowerCase();
+
     if (parts.length === 1) {
       const matches = COMMAND_NAMES.filter((c) => c.startsWith(first));
       if (matches.length === 1) {
+        e.preventDefault();
         setInputVal(matches[0] + ' ');
       } else if (matches.length > 1) {
-        print([
-          { text: `guest@tati:~$ ${inputVal}`, type: 'input' },
-          { text: matches.join('  '), type: 'output' },
+        // Only swallow the key when there is actually something to show.
+        e.preventDefault();
+        append([
+          makeLine(`guest@tati:~$ ${inputVal}`, 'input'),
+          makeLine(matches.join('  '), 'output'),
         ]);
       }
       return;
     }
-    // Second-arg autocomplete for `open`, `goto`, `cat`, `man`, `term-theme`
-    if (parts.length === 2 && ['open', 'goto', 'cat', 'man', 'term-theme'].includes(first)) {
+    // Second-arg autocomplete for `open`, `goto`, `cat`, `man`, `term-theme`, `theme`
+    if (parts.length === 2) {
+      let candidates: string[] | null = null;
+      if (first === 'open' || first === 'goto') {
+        candidates = [...SECTIONS.map((s) => s.name), ...PAGES];
+      } else if (first === 'cat') {
+        candidates = Object.keys(FS);
+      } else if (first === 'term-theme') {
+        candidates = TERM_THEME_NAMES;
+      } else if (first === 'theme') {
+        candidates = ['light', 'dark', 'system', 'toggle'];
+      } else if (first === 'man') {
+        candidates = COMMAND_NAMES;
+      }
+      if (!candidates) return;
+
       const prefix = parts[1].toLowerCase();
-      const candidates =
-        first === 'open' || first === 'goto'
-          ? [...SECTIONS.map((s) => s.name), ...PAGES]
-          : first === 'cat'
-          ? Object.keys(FS)
-          : first === 'term-theme'
-          ? ['default', ...Object.keys(TERM_THEMES)]
-          : COMMAND_NAMES;
       const matches = candidates.filter((c) => c.toLowerCase().startsWith(prefix));
       if (matches.length === 1) {
+        e.preventDefault();
         setInputVal(`${first} ${matches[0]}`);
       } else if (matches.length > 1) {
-        print([
-          { text: `guest@tati:~$ ${inputVal}`, type: 'input' },
-          { text: matches.join('  '), type: 'output' },
+        e.preventDefault();
+        append([
+          makeLine(`guest@tati:~$ ${inputVal}`, 'input'),
+          makeLine(matches.join('  '), 'output'),
         ]);
       }
     }
@@ -418,75 +525,69 @@ export default function Terminal() {
 
   // ── Command dispatcher ─────────────────────────────────────────────────
   const runCommand = useCallback(
-    (raw: string): LogLine[] => {
+    (raw: string): CommandResult => {
       const lines: LogLine[] = [];
       const trimmed = raw.trim();
-      if (!trimmed) return lines;
+      if (!trimmed) return { lines };
 
       const parts = trimmed.split(/\s+/);
       const main = parts[0].toLowerCase();
 
-      const help = () => { lines.push({ text: renderHelp(), type: 'output' }); };
+      // Local shorthand so every case below keeps its original shape.
+      const push = (text: string, type: LogLine['type']) => lines.push(makeLine(text, type));
 
       switch (main) {
         case 'help':
-          help();
+          push(renderHelp(), 'output');
           break;
 
         case 'man': {
           const target = parts[1]?.toLowerCase();
           if (!target) {
-            lines.push({ text: 'Usage: man <command>. Try `man skills`.', type: 'output' });
+            push('Usage: man <command>. Try `man skills`.', 'output');
             break;
           }
           const cmd = COMMANDS.find((c) => c.name === target);
           if (!cmd) {
-            lines.push({ text: `No manual entry for ${target}`, type: 'error' });
+            push(`No manual entry for ${target}`, 'error');
           } else {
-            lines.push({
-              text: `NAME\n  ${cmd.name}\n\nSYNOPSIS\n  ${cmd.synopsis}\n\nGROUP\n  ${cmd.group}`,
-              type: 'output',
-            });
+            push(`NAME\n  ${cmd.name}\n\nSYNOPSIS\n  ${cmd.synopsis}\n\nGROUP\n  ${cmd.group}`, 'output');
           }
           break;
         }
 
         case 'banner':
         case 'motd':
-          lines.push({ text: BANNER, type: 'success' });
+          push(BANNER, 'success');
           break;
 
         case 'neofetch':
-          lines.push({ text: renderNeofetch(), type: 'output' });
+          push(renderNeofetch(), 'output');
           break;
 
         case 'about':
-          lines.push({
-            text: `${bio.summary}\n\nLocation: ${bio.location}`,
-            type: 'output',
-          });
+          push(`${bio.summary}\n\nLocation: ${bio.location}`, 'output');
           break;
 
         case 'whoami':
-          lines.push({ text: 'guest @ tati.dev', type: 'output' });
+          push('guest @ tati.dev', 'output');
           break;
 
         case 'whois': {
           if (parts[1] && parts[1].toLowerCase() === 'tati') {
-            lines.push({
-              text:
-                `Name:     ${bio.name}\n` +
-                `Role:     ${bio.tagline}\n` +
-                `Where:    ${bio.location}\n` +
-                `Email:    ${bio.email}\n` +
-                `Phone:    ${bio.phone}\n` +
-                `Edu:      B.Sc. IT (JKUAT, ongoing)\n` +
-                `Cert:     Cisco CCNA I-III\n` +
-                `Active:   since 2021`,
-              type: 'output',
-            });
+            push(
+              `Name:     ${bio.name}\n` +
+              `Role:     ${bio.tagline}\n` +
+              `Where:    ${bio.location}\n` +
+              `Email:    ${bio.email}\n` +
+              `Phone:    ${bio.phone}\n` +
+              `Edu:      B.Sc. IT (JKUAT, ongoing)\n` +
+              `Cert:     Cisco CCNA I-III\n` +
+              `Active:   since 2021`,
+              'output',
+            );
           } else {
-            lines.push({ text: 'Usage: whois tati', type: 'output' });
+            push('Usage: whois tati', 'output');
           }
           break;
         }
@@ -495,73 +596,59 @@ export default function Terminal() {
           const tech = skills.filter((s) => s.category === 'technical');
           const write = skills.filter((s) => s.category === 'writing');
           const soft = skills.filter((s) => s.category === 'soft');
-          lines.push({
-            text:
-              'TECHNICAL:\n' +
-              tech.map((s) => `  • ${s.name.padEnd(38)} ${s.level}%`).join('\n') +
-              '\n\nWRITING & RESEARCH:\n' +
-              write.map((s) => `  • ${s.name.padEnd(38)} ${s.level}%`).join('\n') +
-              '\n\nCOMMUNICATION:\n' +
-              soft.map((s) => `  • ${s.name.padEnd(38)} ${s.level}%`).join('\n'),
-            type: 'output',
-          });
+          push(
+            'TECHNICAL:\n' +
+            tech.map((s) => `  • ${s.name.padEnd(38)} ${s.level}%`).join('\n') +
+            '\n\nWRITING & RESEARCH:\n' +
+            write.map((s) => `  • ${s.name.padEnd(38)} ${s.level}%`).join('\n') +
+            '\n\nCOMMUNICATION:\n' +
+            soft.map((s) => `  • ${s.name.padEnd(38)} ${s.level}%`).join('\n'),
+            'output',
+          );
           break;
         }
 
         case 'experience':
-          lines.push({
-            text: experience.map((e) => `• ${e.role}\n  ${e.company} — ${e.period}\n  ${e.location}`).join('\n\n'),
-            type: 'output',
-          });
+          push(experience.map((e) => `• ${e.role}\n  ${e.company} — ${e.period}\n  ${e.location}`).join('\n\n'), 'output');
           break;
 
         case 'education':
-          lines.push({
-            text: education.map((e) => `• ${e.course}\n  ${e.institution} (${e.period})${e.details ? '\n  ' + e.details : ''}`).join('\n\n'),
-            type: 'output',
-          });
+          push(education.map((e) => `• ${e.course}\n  ${e.institution} (${e.period})${e.details ? '\n  ' + e.details : ''}`).join('\n\n'), 'output');
           break;
 
         case 'contact':
-          lines.push({
-            text: `Email: ${bio.email}\nPhone: ${bio.phone}\nLocation: ${bio.location}`,
-            type: 'output',
-          });
+          push(`Email: ${bio.email}\nPhone: ${bio.phone}\nLocation: ${bio.location}`, 'output');
           break;
 
         case 'social':
-          lines.push({
-            text:
-              'LinkedIn: https://linkedin.com/in/tatibaraka\n' +
-              'GitHub:   https://github.com/tatibaraka\n' +
-              'WhatsApp: https://wa.me/254110018700',
-            type: 'output',
-          });
+          push(
+            'LinkedIn: https://linkedin.com/in/tatibaraka\n' +
+            'GitHub:   https://github.com/tatibaraka\n' +
+            'WhatsApp: https://wa.me/254110018700',
+            'output',
+          );
           break;
 
         case 'date':
-          lines.push({
-            text: new Date().toLocaleString('en-KE', { timeZone: 'Africa/Nairobi' }) + ' EAT',
-            type: 'output',
-          });
+          push(new Date().toLocaleString('en-KE', { timeZone: 'Africa/Nairobi' }) + ' EAT', 'output');
           break;
 
         case 'echo':
-          lines.push({ text: parts.slice(1).join(' ') || '', type: 'output' });
+          push(parts.slice(1).join(' ') || '', 'output');
           break;
 
         case 'history':
-          lines.push({
-            text: pastInputs.length
+          push(
+            pastInputs.length
               ? pastInputs.map((c, i) => `  ${String(i + 1).padStart(3, ' ')}  ${c}`).join('\n')
               : '(empty)',
-            type: 'output',
-          });
+            'output',
+          );
           break;
 
         case 'cv':
-          lines.push({ text: 'Initiating CV download…', type: 'system' });
-          lines.push({ text: 'Done. Check your downloads folder.', type: 'success' });
+          push('Initiating CV download…', 'system');
+          push('Done. Check your downloads folder.', 'success');
           {
             const link = document.createElement('a');
             link.href = bio.cvUrl;
@@ -574,30 +661,25 @@ export default function Terminal() {
 
         case 'matrix':
           setIsMatrixActive((prev) => !prev);
-          lines.push({
-            text: isMatrixActive ? 'Matrix rain: OFF' : 'Matrix rain: ON',
-            type: 'success',
-          });
+          push(isMatrixActive ? 'Matrix rain: OFF' : 'Matrix rain: ON', 'success');
           break;
-
         case 'joke':
-          lines.push({ text: JOKES[Math.floor(Math.random() * JOKES.length)], type: 'output' });
+          push(JOKES[Math.floor(Math.random() * JOKES.length)], 'output');
           break;
 
         case 'fortune':
         case 'quote':
-          lines.push({ text: QUOTES[Math.floor(Math.random() * QUOTES.length)], type: 'output' });
+          push(QUOTES[Math.floor(Math.random() * QUOTES.length)], 'output');
           break;
 
         case 'weather':
           // Best-effort static — no live API to avoid CSP changes
-          lines.push({
-            text:
-              'Nairobi · current season (May): cool & dry\n' +
-              'Typical: 11–24°C · light clouds · low humidity\n' +
-              'For live forecast: https://weather.gov.ke',
-            type: 'output',
-          });
+          push(
+            'Nairobi · current season (May): cool & dry\n' +
+            'Typical: 11–24°C · light clouds · low humidity\n' +
+            'For live forecast: https://weather.gov.ke',
+            'output',
+          );
           break;
 
         case 'theme': {
@@ -605,100 +687,95 @@ export default function Terminal() {
           if (!arg || arg === 'toggle') {
             const next = resolvedTheme === 'dark' ? 'light' : 'dark';
             setTheme(next);
-            lines.push({ text: `Theme → ${next}`, type: 'success' });
+            push(`Theme → ${next}`, 'success');
           } else if (arg === 'light' || arg === 'dark' || arg === 'system') {
             setTheme(arg);
-            lines.push({ text: `Theme → ${arg}`, type: 'success' });
+            push(`Theme → ${arg}`, 'success');
           } else {
-            lines.push({ text: 'Usage: theme [light|dark|system|toggle]', type: 'error' });
+            push('Usage: theme [light|dark|system|toggle]', 'error');
           }
           break;
         }
 
         case 'term-theme': {
           const arg = parts[1]?.toLowerCase();
-          if (arg === 'default' || (arg && TERM_THEMES[arg])) {
+          if (arg && isTermTheme(arg)) {
             setTermTheme(arg);
             try { localStorage.setItem(TERM_THEME_KEY, arg); } catch { /* ignore */ }
-            lines.push({ text: `Terminal theme → ${arg}`, type: 'success' });
+            push(`Terminal theme → ${arg}`, 'success');
           } else {
-            lines.push({
-              text: `Usage: term-theme <default|${Object.keys(TERM_THEMES).join('|')}>`,
-              type: 'error',
-            });
+            push(`Usage: term-theme <${TERM_THEME_NAMES.join('|')}>`, 'error');
           }
           break;
         }
 
         case 'cowsay': {
           const msg = parts.slice(1).join(' ') || 'Moo. Try: cowsay hire tati';
-          lines.push({ text: cowsay(msg), type: 'output' });
+          push(cowsay(msg), 'output');
           break;
         }
 
         case 'top':
-          lines.push({ text: TOP_OUTPUT, type: 'output' });
+          push(TOP_OUTPUT, 'output');
           break;
 
         case 'vim':
         case 'nano':
         case 'emacs': {
           const file = parts[1] || 'untitled.txt';
-          lines.push({
-            text:
-              `Opening ${file} in ${main}...\n` +
-              `E37: No write since last change\n` +
-              `E162: This is a portfolio, not a real editor.\n` +
-              `:q!  ← that's how you'd leave. You're already out. You're welcome.`,
-            type: 'output',
-          });
+          push(
+            `Opening ${file} in ${main}...\n` +
+            'E37: No write since last change\n' +
+            'E162: This is a portfolio, not a real editor.\n' +
+            ":q!  ← that's how you'd leave. You're already out. You're welcome.",
+            'output',
+          );
           break;
         }
 
         case 'ls':
-          lines.push({
-            text: Object.keys(FS).join('  ') + '  /projects/  /sections/',
-            type: 'output',
-          });
+          push(Object.keys(FS).join('  ') + '  /projects/  /sections/', 'output');
           break;
 
         case 'pwd':
-          lines.push({ text: '/home/guest', type: 'output' });
+          push('/home/guest', 'output');
           break;
 
         case 'cat': {
           const file = parts[1];
           if (!file) {
-            lines.push({ text: 'Usage: cat <file>. Try `ls` to list.', type: 'output' });
-          } else if (FS[file]) {
-            lines.push({ text: FS[file], type: 'output' });
+            push('Usage: cat <file>. Try `ls` to list.', 'output');
           } else {
-            lines.push({ text: `cat: ${file}: No such file`, type: 'error' });
+            const contents = readFsFile(file);
+            if (contents === undefined) {
+              push(`cat: ${file}: No such file`, 'error');
+            } else {
+              push(contents, 'output');
+            }
           }
           break;
         }
 
         case 'tree':
-          lines.push({ text: FS_TREE, type: 'output' });
+          push(FS_TREE, 'output');
           break;
 
         case 'nav':
-          lines.push({
-            text:
-              'SECTIONS:\n' +
-              SECTIONS.map((s) => `  ${s.name.padEnd(14)} ${s.selector}`).join('\n') +
-              '\n\nPAGES:\n' +
-              PAGES.map((p) => `  ${p}`).join('\n') +
-              '\n\nUse: open <section|page>',
-            type: 'output',
-          });
+          push(
+            'SECTIONS:\n' +
+            SECTIONS.map((s) => `  ${s.name.padEnd(14)} ${s.selector}`).join('\n') +
+            '\n\nPAGES:\n' +
+            PAGES.map((p) => `  ${p}`).join('\n') +
+            '\n\nUse: open <section|page>',
+            'output',
+          );
           break;
 
         case 'open':
         case 'goto': {
           const target = parts[1];
           if (!target) {
-            lines.push({ text: 'Usage: open <section|page>', type: 'output' });
+            push('Usage: open <section|page>', 'output');
             break;
           }
           const section = SECTIONS.find((s) => s.name === target.toLowerCase());
@@ -706,58 +783,50 @@ export default function Terminal() {
             const el = document.querySelector(section.selector);
             if (el) {
               el.scrollIntoView({ behavior: 'smooth' });
-              lines.push({ text: `→ ${section.selector}`, type: 'success' });
+              push(`→ ${section.selector}`, 'success');
             } else {
-              lines.push({ text: `Section not found on this page: ${target}`, type: 'error' });
+              push(`Section not found on this page: ${target}`, 'error');
             }
             break;
           }
-          if (target.startsWith('/') || PAGES.includes(target)) {
-            window.location.href = target.startsWith('/') ? target : `/${target}`;
-            lines.push({ text: `Navigating to ${target}…`, type: 'success' });
+          // Accept both `open cv` and `open /cv`. The old `PAGES.includes(target)`
+          // branch was unreachable — every PAGES entry starts with '/'.
+          const page = target.startsWith('/') ? target : `/${target}`;
+          if (PAGES.includes(page)) {
+            // router.push keeps SPA navigation instead of a full document load.
+            router.push(page);
+            push(`Navigating to ${page}…`, 'success');
             break;
           }
-          lines.push({ text: `Unknown target: ${target}. Try \`nav\`.`, type: 'error' });
+          push(`Unknown target: ${target}. Try \`nav\`.`, 'error');
           break;
         }
 
         case 'sudo':
           if (parts[1] === 'hire' && parts[2] === 'tati') {
-            lines.push({
-              text: '✓ Permission granted.\nNext step → email tatibaraka@gmail.com',
-              type: 'success',
-            });
+            push('✓ Permission granted.\nNext step → email tatibaraka@gmail.com', 'success');
           } else if (parts[1] === 'rm' && parts[2] === '-rf' && (parts[3] === '/' || parts[3] === '/*')) {
-            lines.push({
-              text: '[Sentinel] Hard NO. Try `sudo hire tati` instead.',
-              type: 'error',
-            });
+            push('[Sentinel] Hard NO. Try `sudo hire tati` instead.', 'error');
           } else {
-            lines.push({
-              text: "Permission denied. (Hint: try 'sudo hire tati')",
-              type: 'error',
-            });
+            push("Permission denied. (Hint: try 'sudo hire tati')", 'error');
           }
           break;
 
         case 'clear':
-          // Special: caller handles screen clear
-          return [{ text: '__CLEAR__', type: 'system' }];
+          // Structured signal — never a magic string in the output payload.
+          return { clear: true, lines: [] };
 
         default:
           // Helpful "did you mean..." suggestion
           {
             const close = COMMAND_NAMES.find((c) => c.startsWith(main.slice(0, 2)));
             const hint = close ? ` Did you mean \`${close}\`?` : ' Type `help` for options.';
-            lines.push({
-              text: `Command not found: "${main}".${hint}`,
-              type: 'error',
-            });
+            push(`Command not found: "${main}".${hint}`, 'error');
           }
       }
-      return lines;
+      return { lines };
     },
-    [renderHelp, renderNeofetch, isMatrixActive, pastInputs, resolvedTheme, setTheme],
+    [renderHelp, renderNeofetch, isMatrixActive, pastInputs, resolvedTheme, setTheme, router, makeLine],
   );
 
   // ── Submit handler ────────────────────────────────────────────────────
@@ -768,58 +837,77 @@ export default function Terminal() {
 
     // Pipes: run the first command, then filter its output through
     // grep/head/tail/wc segments, e.g. `skills | grep -i network | wc -l`.
-    let result: LogLine[];
+    //
+    // Model a real shell: only stdout flows down the pipe. Errors go to stderr
+    // and are printed alongside, so `cat missing.txt | wc -l` shows "0" AND
+    // the reason the file couldn't be read, instead of silently dropping the
+    // error and reporting a bare count.
+    let result: CommandResult = { lines: [] };
     if (raw.includes('|')) {
       const segments = raw.split('|').map((s) => s.trim()).filter(Boolean);
-      result = runCommand(segments[0]);
-      if (!(result.length === 1 && result[0].text === '__CLEAR__')) {
-        let text = result
-          .filter((l) => l.type !== 'error')
-          .map((l) => l.text)
-          .join('\n');
+      const head = runCommand(segments[0]);
+      if (head.clear) {
+        result = head;
+      } else {
+        const errors = head.lines.filter((l) => l.type === 'error');
+        const stdout = head.lines.filter((l) => l.type !== 'error').map((l) => l.text).join('\n');
+
+        let text = stdout;
         let failed = false;
         for (const seg of segments.slice(1)) {
           const filtered = applyPipeFilter(text, seg);
           if (filtered === null) {
-            result = [{
-              text: `Unknown pipe filter: "${seg.split(/\s+/)[0]}". Supported: grep, head, tail, wc.`,
-              type: 'error',
-            }];
+            errors.push(
+              makeLine(
+                `Unknown pipe filter: "${seg.split(/\s+/)[0]}". Supported: grep, head, tail, wc.`,
+                'error',
+              ),
+            );
             failed = true;
             break;
           }
           text = filtered;
         }
+
+        const lines = [...errors];
+        // A filter that legitimately produces no output prints nothing, exactly
+        // like a real shell. Only surface "(no matches)" when the *first*
+        // command itself produced nothing and there is no error to explain it.
         if (!failed) {
-          result = [{ text: text || '(no matches)', type: 'output' }];
+          if (text) lines.push(makeLine(text, 'output'));
+          else if (errors.length === 0 && !stdout) lines.push(makeLine('(no matches)', 'output'));
         }
+        result = { lines };
       }
     } else {
       result = runCommand(raw);
     }
 
-    // `clear` short-circuits
-    if (result.length === 1 && result[0].text === '__CLEAR__') {
+    // `clear` short-circuits, but is still recorded in history so ↑ can recall it.
+    if (result.clear) {
       setHistory([]);
       setInputVal('');
       setHistoryIdx(-1);
+      setPastInputs((prev) => [...prev, raw].slice(-HISTORY_MAX));
       return;
     }
 
-    setHistory((h) => [...h, { text: `guest@tati:~$ ${raw}`, type: 'input' }, ...result]);
+    append([makeLine(`guest@tati:~$ ${raw}`, 'input'), ...result.lines]);
 
-    // Persistent history (max N)
-    setPastInputs((p) => {
-      const next = [...p, raw].slice(-HISTORY_MAX);
-      try {
-        localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
-      } catch { /* ignore quota errors */ }
-      return next;
-    });
-
+    // Persistent history (max N) — the updater is pure, persistence is a side
+    // effect driven by the state change below (React StrictMode double-invokes
+    // updaters, which used to write localStorage twice per command).
+    setPastInputs((prev) => [...prev, raw].slice(-HISTORY_MAX));
     setHistoryIdx(-1);
     setInputVal('');
   };
+
+  // Persist input history whenever it changes — single write site.
+  useEffect(() => {
+    try {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(pastInputs));
+    } catch { /* ignore quota / availability errors */ }
+  }, [pastInputs]);
 
   // ── Up/Down history + Tab autocomplete + Ctrl+L ───────────────────────
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -876,9 +964,17 @@ export default function Terminal() {
         </div>
       </div>
 
-      {/* Body — retro phosphor palette overrides the site theme when active */}
+      {/* Output region: role="log" + aria-live so a screen reader actually
+          announces command results. Previously a bare div, which made the
+          terminal entirely unusable non-visually. */}
       <div
-        className="flex-1 p-3 overflow-y-auto relative bg-bg-primary select-text scrollbar-hide"
+        ref={scrollRef}
+        role="log"
+        aria-live="polite"
+        aria-atomic="false"
+        aria-label="Terminal output"
+        tabIndex={0}
+        className="flex-1 p-3 overflow-y-auto relative bg-bg-primary select-text scrollbar-hide focus-ring"
         style={retro ? { backgroundColor: retro.bg } : undefined}
       >
         {isMatrixActive && (
@@ -890,9 +986,9 @@ export default function Terminal() {
         )}
 
         <div className="relative z-10 space-y-1 leading-relaxed">
-          {history.map((line, idx) => (
+          {history.map((line) => (
             <div
-              key={idx}
+              key={line.id}
               className={`whitespace-pre-wrap ${
                 line.type === 'success' ? 'font-bold' : ''
               } ${
@@ -927,7 +1023,6 @@ export default function Terminal() {
           {!booted && (
             <div className="text-accent animate-pulse">▎</div>
           )}
-          <div ref={terminalEndRef} />
         </div>
       </div>
 
@@ -938,14 +1033,17 @@ export default function Terminal() {
         style={retro ? { backgroundColor: retro.bg } : undefined}
       >
         <Square className="h-2 w-2 text-accent fill-accent" aria-hidden="true" />
-        <span
+        <label
+          htmlFor="terminal-input"
           className="text-accent select-none whitespace-nowrap"
           style={retro ? { color: retro.fg } : undefined}
         >
           guest@tati:~$
-        </span>
+          <span className="sr-only"> Enter a command</span>
+        </label>
         <input
           ref={inputRef}
+          id="terminal-input"
           type="text"
           value={inputVal}
           onChange={(e) => setInputVal(e.target.value)}
@@ -957,8 +1055,10 @@ export default function Terminal() {
           autoCapitalize="off"
           spellCheck={false}
           placeholder="try `help`, `neofetch`, `tree`, or press Tab"
-          aria-label="Terminal command input"
         />
+        {/* Visually-hidden but keyboard/AT reachable — the form previously had
+            no submit affordance at all. */}
+        <button type="submit" className="sr-only">Run command</button>
       </form>
     </div>
   );

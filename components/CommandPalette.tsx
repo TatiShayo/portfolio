@@ -25,6 +25,7 @@ import { useRouter } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { navLinks, bio } from '@/lib/content';
 import { iconMap as socialIconMap } from '@/lib/social-icons';
+import { PALETTE_EVENT, type PaletteDetail } from '@/lib/command-palette';
 
 const GithubIcon = socialIconMap.Github;
 const LinkedinIcon = socialIconMap.Linkedin;
@@ -59,10 +60,13 @@ export default function CommandPalette() {
   const [activeIdx, setActiveIdx] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
-  const { theme, setTheme } = useTheme();
+  const restoreFocusRef = useRef<HTMLElement | null>(null);
+  const { resolvedTheme, setTheme } = useTheme();
   const router = useRouter();
 
-  // Cmd+K / Ctrl+K to open. Esc to close.
+  // Cmd+K / Ctrl+K to open. Esc to close. Plus imperative requests from
+  // `useCommandPalette()` callers (e.g. the Nav ⌘K button), which replace a
+  // synthesised KeyboardEvent that only worked by matching this detection.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -78,15 +82,30 @@ export default function CommandPalette() {
   }, [open]);
 
   useEffect(() => {
+    const onRequest = (e: Event) => {
+      const detail = (e as CustomEvent<PaletteDetail>).detail;
+      if (detail === 'open') setOpen(true);
+      else if (detail === 'close') setOpen(false);
+      else setOpen((o) => !o);
+    };
+    window.addEventListener(PALETTE_EVENT, onRequest);
+    return () => window.removeEventListener(PALETTE_EVENT, onRequest);
+  }, []);
+
+  useEffect(() => {
     if (open) {
       setQuery('');
       setActiveIdx(0);
-      // Defer focus until after the input is mounted
-      setTimeout(() => inputRef.current?.focus(), 30);
+      // Remember what was focused so we can hand it back on close.
+      restoreFocusRef.current = document.activeElement as HTMLElement | null;
       document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
+      // rAF rather than a magic 30ms timeout — no stray timer to clean up.
+      const raf = requestAnimationFrame(() => inputRef.current?.focus());
+      return () => cancelAnimationFrame(raf);
     }
+    document.body.style.overflow = '';
+    restoreFocusRef.current?.focus?.();
+    restoreFocusRef.current = null;
   }, [open]);
 
   const actions = useMemo<Action[]>(() => {
@@ -156,7 +175,7 @@ export default function CommandPalette() {
       {
         id: 'cv-download',
         label: 'Download CV',
-        hint: 'PDF · 220 KB',
+        hint: bio.cvLabel,
         icon: FileDown,
         group: 'Actions',
         perform: () => {
@@ -192,9 +211,10 @@ export default function CommandPalette() {
         group: 'Actions',
         perform: () => {
           scrollTo('#shell');
-          // Best-effort focus on the shell's input after scroll
+          // Best-effort focus on the shell's input after scroll — target by the
+          // input's real id rather than a positional selector.
           setTimeout(() => {
-            const input = document.querySelector<HTMLInputElement>('#shell input');
+            const input = document.querySelector<HTMLInputElement>('#terminal-input');
             if (input) {
               input.focus();
               input.value = 'matrix';
@@ -241,14 +261,17 @@ export default function CommandPalette() {
       },
     ];
 
-    // Hide the theme option that's already active
+    // Hide the theme option that's already active. Use `resolvedTheme` — the
+    // raw `theme` value is "system" for most visitors, so both options always
+    // showed even when one was already in effect.
     const filteredTheme = themeActions.filter(
-      (a) => !(theme === 'light' && a.id === 'theme-light') &&
-             !(theme === 'dark' && a.id === 'theme-dark'),
+      (a) =>
+        !(resolvedTheme === 'light' && a.id === 'theme-light') &&
+        !(resolvedTheme === 'dark' && a.id === 'theme-dark'),
     );
 
     return [...nav, ...pages, ...actionsList, ...social, ...filteredTheme];
-  }, [router, setTheme, theme]);
+  }, [router, setTheme, resolvedTheme]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -277,6 +300,19 @@ export default function CommandPalette() {
   // Reset active index when filter changes
   useEffect(() => setActiveIdx(0), [query]);
 
+  // Keep the active option scrolled into view as ↑↓ moves the highlight.
+  useEffect(() => {
+    const el = listRef.current?.querySelector<HTMLElement>('[data-active="true"]');
+    el?.scrollIntoView({ block: 'nearest' });
+  }, [activeIdx]);
+
+  const runActive = () => {
+    const action = filtered[activeIdx];
+    if (!action) return;
+    action.perform();
+    setOpen(false);
+  };
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
@@ -284,13 +320,15 @@ export default function CommandPalette() {
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       setActiveIdx((i) => Math.max(i - 1, 0));
+    } else if (e.key === 'Home' && query) {
+      e.preventDefault();
+      setActiveIdx(0);
+    } else if (e.key === 'End' && query) {
+      e.preventDefault();
+      setActiveIdx(filtered.length - 1);
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      const action = filtered[activeIdx];
-      if (action) {
-        action.perform();
-        setOpen(false);
-      }
+      runActive();
     }
   };
 
@@ -340,8 +378,15 @@ export default function CommandPalette() {
               </kbd>
             </div>
 
-            {/* Results */}
-            <div ref={listRef} className="max-h-[60vh] overflow-y-auto py-2">
+            {/* Results — a listbox so screen readers announce the active
+                option via aria-activedescendant rather than nothing. */}
+            <div
+              ref={listRef}
+              role="listbox"
+              aria-label="Commands"
+              aria-activedescendant={filtered[activeIdx]?.id}
+              className="max-h-[60vh] overflow-y-auto py-2"
+            >
               {filtered.length === 0 ? (
                 <div className="px-4 py-8 text-center text-xs text-text-tertiary font-mono uppercase tracking-wider">
                   No matches. Try &quot;contact&quot;, &quot;cv&quot;, or &quot;theme&quot;.
@@ -362,6 +407,10 @@ export default function CommandPalette() {
                         return (
                           <button
                             key={action.id}
+                            id={action.id}
+                            data-active={isActive ? 'true' : 'false'}
+                            role="option"
+                            aria-selected={isActive}
                             onClick={() => {
                               action.perform();
                               setOpen(false);

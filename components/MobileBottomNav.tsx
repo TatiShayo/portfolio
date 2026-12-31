@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import { Home, User, Wrench, Folder, Briefcase, Mail } from 'lucide-react';
 import { navLinks } from '@/lib/content';
 
@@ -16,18 +16,21 @@ const iconMap: Record<string, typeof Home> = {
 export default function MobileBottomNav() {
   const [activeSection, setActiveSection] = useState('hero');
   const [isVisible, setIsVisible] = useState(true);
-  const [lastScrollY, setLastScrollY] = useState(0);
+  // Track the previous scroll position in a ref: keeping it in state made the
+  // effect re-subscribe (remove + re-add the listener) on every single scroll
+  // event.
+  const lastScrollYRef = useRef(0);
 
   // Hide on scroll down, show on scroll up
   useEffect(() => {
     const handleScroll = () => {
       const currentY = window.scrollY;
-      setIsVisible(currentY < lastScrollY || currentY < 100);
-      setLastScrollY(currentY);
+      setIsVisible(currentY < lastScrollYRef.current || currentY < 100);
+      lastScrollYRef.current = currentY;
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [lastScrollY]);
+  }, []);
 
   // Track active section
   useEffect(() => {
@@ -58,6 +61,7 @@ export default function MobileBottomNav() {
 
   return (
     <nav
+      aria-label="Section navigation"
       className={`
         fixed bottom-0 left-0 right-0 z-50 md:hidden
         bg-bg-primary/95 backdrop-blur-lg border-t border-border
@@ -76,13 +80,14 @@ export default function MobileBottomNav() {
             <button
               key={link.name}
               onClick={() => handleClick(link.href)}
+              aria-current={isActive ? 'page' : undefined}
               className={`
                 flex flex-col items-center justify-center gap-0.5 flex-1 py-1
                 transition-colors duration-200
                 ${isActive ? 'text-accent' : 'text-text-tertiary'}
               `}
             >
-              <Icon className="h-4 w-4" />
+              <Icon className="h-4 w-4" aria-hidden="true" />
               <span className="text-[8px] font-mono uppercase tracking-wider">
                 {link.name}
               </span>

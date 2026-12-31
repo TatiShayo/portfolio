@@ -100,10 +100,10 @@ export default function Hero() {
 
     typedInstanceRef.current = new Typed(typedRef.current, {
       strings: [
-        'Systems Engineer',
-        'Full-Stack Developer',
-        'IT Specialist',
-        'Independent Researcher',
+        'Web Designer & Engineer',
+        'Cybersecurity Specialist',
+        'AI & Agent Automation',
+        'Systems & Full-Stack Engineer',
       ],
       typeSpeed: 60,
       backSpeed: 35,

@@ -1,22 +1,18 @@
 /* TEAM */
 Owner: Tati Baraka Shayo
-Site: https://tatibaraka.vercel.app
+Role: Web Designer, Systems & Full-Stack Engineer, Cybersecurity & AI Agent Automation Specialist
+Site: https://tatishayo.vercel.app
 Contact: tatibaraka [at] gmail.com
 Location: Nairobi, Kenya
-Twitter: @tatibaraka
-LinkedIn: linkedin.com/in/tatibaraka
-GitHub: github.com/tatibaraka
-
-/* THANKS */
-Built shoulders-on with: the Next.js team, Vercel, Tailwind, Framer Motion,
-Lucide icons, and the open-source community.
+LinkedIn: https://linkedin.com/in/tatibaraka
+GitHub: https://github.com/TatiShayo
 
 /* SITE */
-Last update: 2026/05
-Standards: HTML5, CSS3, ES2024, WCAG 2.1 AA
+Last update: 2026/12
+Standards: HTML5, CSS3, ES2024, WCAG 2.2 AA
 Components: Next.js 15 (App Router) · React 19 · Tailwind v4
-Animation: Framer Motion · Lenis
+Animation: Framer Motion · Lenis · SpotlightCard
 Hosting: Vercel · Edge runtime for OG images
-Analytics: Vercel Speed Insights (Core Web Vitals only — privacy-friendly)
+Security: Strict CSP, HSTS, COOP/CORP, RFC 9116 security.txt
 
 If you're reading this, you're the kind of person I'd like to work with.

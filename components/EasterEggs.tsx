@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 
 const KONAMI = [
   'ArrowUp', 'ArrowUp',
@@ -17,14 +17,27 @@ const KONAMI = [
  *   2. Styled console.log greeting on mount, for devs who open DevTools.
  */
 export default function EasterEggs() {
-  const [pressed, setPressed] = useState<string[]>([]);
   const [showToast, setShowToast] = useState(false);
   const [confetti, setConfetti] = useState<Array<{ id: number; x: number; rotate: number; color: string }>>([]);
 
+  // Sequence tracking lives in a ref and is compared in the event handler, so
+  // the state updater stays pure. Doing the side effect inside the updater
+  // fired `triggerConfetti` twice under reactStrictMode.
+  const seqRef = useRef<string[]>([]);
+  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const prefersReducedMotion = useReducedMotion();
+
   useEffect(() => {
     // ── Console hire message ───────────────────────────────────────────────
-    if (typeof window !== 'undefined' && !sessionStorage.getItem('tbs-hello')) {
-      sessionStorage.setItem('tbs-hello', '1');
+    // sessionStorage throws in Safari private mode / blocked-cookie contexts,
+    // and that throw propagates out of Providers and takes down the whole app.
+    let alreadyGreeted = false;
+    try {
+      alreadyGreeted = sessionStorage.getItem('tbs-hello') === '1';
+      if (!alreadyGreeted) sessionStorage.setItem('tbs-hello', '1');
+    } catch { /* storage unavailable — greet once this session */ }
+
+    if (!alreadyGreeted) {
       const css = [
         'background:#0c0c0c',
         'color:#34d399',
@@ -49,25 +62,38 @@ export default function EasterEggs() {
     // ── Konami sequence detector ───────────────────────────────────────────
     const onKey = (e: KeyboardEvent) => {
       // Ignore typing
-      const t = e.target as HTMLElement;
-      if (['INPUT', 'TEXTAREA'].includes(t.tagName) || t.isContentEditable) return;
+      const t = e.target as HTMLElement | null;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(t?.tagName ?? '') || t?.isContentEditable) return;
 
       const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-      setPressed((prev) => {
-        const next = [...prev, key].slice(-KONAMI.length);
-        if (next.length === KONAMI.length && next.every((k, i) => k === KONAMI[i])) {
-          triggerConfetti();
-          return [];
-        }
-        return next;
-      });
+      const next = [...seqRef.current, key].slice(-KONAMI.length);
+      seqRef.current = next;
+
+      if (next.length === KONAMI.length && next.every((k, i) => k === KONAMI[i])) {
+        seqRef.current = [];
+        triggerConfetti();
+      }
     };
 
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      timersRef.current.forEach(clearTimeout);
+      timersRef.current = [];
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const triggerConfetti = () => {
+    setShowToast(true);
+
+    // Respect prefers-reduced-motion: a 60-slot falling animation is exactly
+    // what that preference is asking us not to do. Announce via the toast only.
+    if (prefersReducedMotion) {
+      timersRef.current.push(setTimeout(() => setShowToast(false), 3500));
+      return;
+    }
+
     const colors = ['#10b981', '#34d399', '#e8e8e8', '#999', '#0c0c0c'];
     const burst = Array.from({ length: 60 }, (_, i) => ({
       id: Date.now() + i,
@@ -76,9 +102,9 @@ export default function EasterEggs() {
       color: colors[Math.floor(Math.random() * colors.length)],
     }));
     setConfetti(burst);
-    setShowToast(true);
-    setTimeout(() => setShowToast(false), 3500);
-    setTimeout(() => setConfetti([]), 4000);
+
+    timersRef.current.push(setTimeout(() => setShowToast(false), 3500));
+    timersRef.current.push(setTimeout(() => setConfetti([]), 4000));
   };
 
   return (

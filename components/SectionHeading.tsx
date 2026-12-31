@@ -1,6 +1,6 @@
 'use client';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
-import { useRef, useState, useCallback } from 'react';
+import { useRef, useState, useCallback, useEffect } from 'react';
 import { Link2, Check } from 'lucide-react';
 
 interface Props {
@@ -18,11 +18,23 @@ function slugify(s: string): string {
 }
 
 export default function SectionHeading({ title, slug }: Props) {
-  const ref = useRef(null);
+  const ref = useRef<HTMLDivElement>(null);
+  // Deliberately `once: false` here (unlike the section wrappers): this
+  // component only animates its own heading, not a subtree of children, so
+  // re-running the 0.5s tween on a return scroll is cheap and intentional.
   const isInView = useInView(ref, { once: false, margin: '-100px' });
   const prefersReducedMotion = useReducedMotion();
   const id = slug || slugify(title);
   const [copied, setCopied] = useState(false);
+  const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Clear the "copied" checkmark timer on unmount.
+  useEffect(
+    () => () => {
+      if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
+    },
+    [],
+  );
 
   const copyAnchor = useCallback(async () => {
     if (typeof window === 'undefined') return;
@@ -30,7 +42,8 @@ export default function SectionHeading({ title, slug }: Props) {
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
+      if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
+      copiedTimerRef.current = setTimeout(() => setCopied(false), 1500);
     } catch {
       // Fallback: just update the hash so the user sees the URL change
       window.location.hash = id;

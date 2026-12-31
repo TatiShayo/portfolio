@@ -9,11 +9,11 @@ import { webSiteJsonLd } from '@/lib/schema';
 import './globals.css';
 
 const DESCRIPTION =
-  'Portfolio of Tati Baraka Shayo — systems & full-stack software engineer (Rust, Go, Python, Next.js), IT specialist, and independent researcher based in Nairobi, Kenya.';
+  'Portfolio of Tati Baraka Shayo: Web Designer, Systems & Full-Stack Software Engineer, Cybersecurity & AI Agent Automation Specialist based in Nairobi, Kenya.';
 
 export const metadata: Metadata = {
   title: {
-    default: 'Tati Baraka Shayo | Systems & Full-Stack Engineer',
+    default: 'Tati Baraka Shayo | Web Design, Cybersecurity & AI Automation',
     template: '%s | Tati Baraka Shayo',
   },
   description: DESCRIPTION,
@@ -23,16 +23,19 @@ export const metadata: Metadata = {
   publisher: 'Tati Baraka Shayo',
   keywords: [
     'Tati Baraka Shayo',
+    'Tati Shayo',
+    'Web Designer Nairobi',
+    'Web Developer Kenya',
+    'Cybersecurity Specialist Kenya',
+    'AI Agent Automation',
     'Systems Engineer Nairobi',
     'Full-Stack Developer Kenya',
     'Rust Developer',
     'Go Developer',
     'Python AI Engineer',
     'Next.js TypeScript',
-    'IT Professional Nairobi',
     'Cisco CCNA',
     'Independent Researcher',
-    'JKUAT IT',
   ],
   icons: {
     icon: [
@@ -45,7 +48,7 @@ export const metadata: Metadata = {
     canonical: '/',
   },
   openGraph: {
-    title: 'Tati Baraka Shayo — Systems & Full-Stack Engineer',
+    title: 'Tati Baraka Shayo | Web Design, Cybersecurity & AI Automation',
     description: DESCRIPTION,
     type: 'website',
     locale: 'en_KE',
@@ -54,7 +57,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Tati Baraka Shayo — Systems & Full-Stack Engineer',
+    title: 'Tati Baraka Shayo | Web Design, Cybersecurity & AI Automation',
     description: DESCRIPTION,
     creator: '@tatibaraka',
   },
@@ -92,7 +95,7 @@ const jsonLd = {
   image: `${SITE_URL}/images/tati_portrait.jpg`,
   email: 'mailto:tatibaraka@gmail.com',
   telephone: '+254110018700',
-  jobTitle: 'Systems & Full-Stack Software Engineer',
+  jobTitle: 'Web Designer, Cybersecurity & AI Agent Automation Specialist',
   description: DESCRIPTION,
   address: {
     '@type': 'PostalAddress',
@@ -102,17 +105,20 @@ const jsonLd = {
   },
   nationality: { '@type': 'Country', name: 'Kenya' },
   knowsAbout: [
+    'Web Design',
+    'UI/UX Engineering',
+    'Cybersecurity',
+    'OWASP Web Security',
+    'AI & Agent Automation',
     'Rust',
     'Go',
     'Python',
     'TypeScript',
     'Next.js',
     'Distributed Systems',
-    'Information Technology',
     'Network Administration',
-    'IT Security',
-    'Technical Writing & Research',
     'Cisco CCNA',
+    'Technical Writing & Research',
   ],
   knowsLanguage: ['English', 'Swahili'],
   alumniOf: [
@@ -129,6 +135,7 @@ const jsonLd = {
   ],
   sameAs: [
     'https://linkedin.com/in/tatibaraka',
+    'https://github.com/TatiShayo',
     'https://github.com/tatibaraka',
     'https://wa.me/254110018700',
   ],

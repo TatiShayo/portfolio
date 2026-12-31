@@ -41,8 +41,8 @@ export default function CustomCursor() {
     };
 
     const handleMouseOver = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      const interactive = target.closest('a, button, [data-cursor]');
+      const target = e.target instanceof Element ? e.target : null;
+      const interactive = target?.closest('a, button, [data-cursor]');
       if (interactive) {
         setIsHovering(true);
         setLabel(interactive.getAttribute('data-cursor') || '');
@@ -89,8 +89,10 @@ export default function CustomCursor() {
             ${isHovering ? 'w-14 h-14 rounded-none' : 'w-3 h-3 rounded-full'}
           `}
         >
+          {/* text-accent-on, not text-white: the accent is light mint in dark
+              mode, where white measured ~1.9:1 against it. */}
           {label && isHovering && (
-            <span className="text-white font-mono text-[7px] font-bold uppercase tracking-widest">
+            <span className="text-accent-on font-mono text-[7px] font-bold uppercase tracking-widest">
               {label}
             </span>
           )}

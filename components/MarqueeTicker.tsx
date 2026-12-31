@@ -21,7 +21,13 @@ export default function MarqueeTicker({ items, speed = 35, direction = 'left', c
   const track = direction === 'left' ? ['0%', '-50%'] : ['-50%', '0%'];
 
   return (
-    <div className={`w-full overflow-hidden border-y border-border py-2.5 select-none relative group ${className}`}>
+    // `role="group"` makes the `aria-label` meaningful — a label on an
+    // unlabelled <div> is ignored by assistive tech.
+    <div
+      role="group"
+      aria-label="Profile keywords marquee"
+      className={`w-full overflow-hidden border-y border-border py-2.5 select-none relative group ${className}`}
+    >
       <motion.div
         className="flex whitespace-nowrap gap-0"
         animate={animate ? { x: track } : { x: track[0] }}
@@ -30,7 +36,6 @@ export default function MarqueeTicker({ items, speed = 35, direction = 'left', c
             ? { x: { repeat: Infinity, repeatType: 'loop', duration: speed, ease: 'linear' } }
             : { duration: 0 }
         }
-        aria-label="Profile keywords"
       >
         {repeated.map((item, idx) => (
           <span key={idx} className="flex items-center shrink-0" aria-hidden={idx >= items.length}>

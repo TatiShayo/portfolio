@@ -12,7 +12,9 @@ export default function LoadingScreen() {
     const reduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const ms = reduced ? 0 : 450;
+    // 450ms + a 400ms exit fade meant ~850ms before the hero was even
+    // readable, on top of the hero's own entrance delays.
+    const ms = reduced ? 0 : 250;
     const timer = setTimeout(() => setIsLoading(false), ms);
     return () => clearTimeout(timer);
   }, []);
@@ -23,7 +25,7 @@ export default function LoadingScreen() {
         <motion.div
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.4, ease: 'easeInOut' }}
+          transition={{ duration: 0.2, ease: 'easeInOut' }}
           className="fixed inset-0 z-[9998] bg-text-primary flex items-center justify-center"
         >
           <div className="text-center">

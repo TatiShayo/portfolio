@@ -26,7 +26,9 @@ const itemVariants = {
 
 export default function About() {
   const sectionRef = useRef<HTMLDivElement>(null);
-  const isInView = useInView(sectionRef, { once: false, margin: '-100px' });
+  // `once: true` — with `once: false` the section faded back to opacity 0
+  // every time the user scrolled back past it.
+  const isInView = useInView(sectionRef, { once: true, margin: '-100px' });
 
   const paragraphs = bio.longBio.split('\n\n');
 
@@ -59,13 +61,13 @@ export default function About() {
               </div>
 
               <div className="pt-6 border-t border-border mt-6 flex justify-between items-center flex-wrap gap-4">
-                <span className="font-mono text-[10px] text-text-tertiary uppercase">PDF · 220 KB</span>
+                <span className="font-mono text-[10px] text-text-tertiary uppercase">{bio.cvLabel}</span>
                 <a
                   href={bio.cvUrl}
                   download
                   className="btn-press group inline-flex items-center gap-2 px-5 py-2.5 bg-text-primary text-bg-primary font-mono font-bold text-xs uppercase tracking-wider hover:bg-accent transition-colors duration-200"
                 >
-                  <FileDown className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5" />
+                  <FileDown className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5" aria-hidden="true" />
                   Download CV
                 </a>
               </div>
@@ -90,20 +92,20 @@ export default function About() {
                     <p className="text-text-primary font-bold text-[11px]">{bio.location}</p>
                   </div>
 
-                  <a href={`mailto:${bio.email}`} className="block py-2 border-b border-border/30 hover:text-accent transition-colors">
+                  <a href={`mailto:${bio.email}`} className="group block py-2 border-b border-border/30 hover:text-accent transition-colors">
                     <div className="flex items-center gap-2 text-text-tertiary uppercase text-[10px] tracking-wider mb-1">
-                      <Mail className="h-3 w-3" />
+                      <Mail className="h-3 w-3" aria-hidden="true" />
                       <span>Email</span>
                     </div>
-                    <p className="text-text-primary font-bold text-[11px] break-all">{bio.email}</p>
+                    <p className="text-text-primary font-bold text-[11px] break-all group-hover:text-accent transition-colors">{bio.email}</p>
                   </a>
 
-                  <a href={`tel:${bio.phoneE164}`} className="block py-2 border-b border-border/30 hover:text-accent transition-colors">
+                  <a href={`tel:${bio.phoneE164}`} className="group block py-2 border-b border-border/30 hover:text-accent transition-colors">
                     <div className="flex items-center gap-2 text-text-tertiary uppercase text-[10px] tracking-wider mb-1">
-                      <Phone className="h-3 w-3" />
+                      <Phone className="h-3 w-3" aria-hidden="true" />
                       <span>Phone</span>
                     </div>
-                    <p className="text-text-primary font-bold text-[11px]">{bio.phone}</p>
+                    <p className="text-text-primary font-bold text-[11px] group-hover:text-accent transition-colors">{bio.phone}</p>
                   </a>
                 </div>
               </div>
@@ -129,11 +131,14 @@ export default function About() {
                 <span className="font-mono text-[10px] text-text-tertiary">03</span>
               </div>
 
+              {/* The `border-l-2` rail occupies 0–2px (centre 1px). A node at
+                  -left-[25px] with w-3 (12px) centres at 7px — 6px off.
+                  Derive from the node's own width instead. */}
               <div className="relative pl-6 border-l-2 border-border space-y-6">
                 {education.map((edu, idx) => (
-                  <div key={idx} className="relative group">
+                  <div key={edu.course + edu.period} className="relative group">
                     {/* Timeline node */}
-                    <div className="absolute -left-[25px] top-1 h-3 w-3 bg-text-primary group-hover:bg-accent transition-colors duration-200" />
+                    <div className="absolute -left-[5px] top-1 h-3 w-3 bg-text-primary group-hover:bg-accent transition-colors duration-200" />
 
                     <div className="space-y-1.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -141,7 +146,7 @@ export default function About() {
                           {edu.course}
                         </h4>
                         <span className="font-mono text-[10px] text-text-tertiary flex items-center gap-1 border border-border px-2 py-0.5">
-                          <Calendar className="h-3 w-3" />
+                          <Calendar className="h-3 w-3" aria-hidden="true" />
                           {edu.period}
                         </span>
                       </div>

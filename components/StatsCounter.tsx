@@ -61,7 +61,9 @@ function Counter({ target, suffix, inView }: { target: number; suffix: string; i
 
 export default function StatsCounter() {
   const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once: false, margin: '-80px' });
+  // once: true — with once:false the counters reset to 0 every time the user
+  // scrolled away, then re-counted from scratch on the way back.
+  const isInView = useInView(ref, { once: true, margin: '-80px' });
 
   return (
     <div ref={ref} className="max-w-6xl mx-auto px-4 py-12">
@@ -72,7 +74,7 @@ export default function StatsCounter() {
             initial={{ opacity: 0, y: 20 }}
             animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
             transition={{ duration: 0.6, delay: i * 0.1, ease: [0.25, 0.4, 0.25, 1] }}
-            className="text-center py-6 border border-border/30"
+            className="text-center py-6 border border-border-strong"
           >
             <div className="text-3xl md:text-4xl font-black font-heading text-text-primary mb-1">
               <Counter target={stat.value} suffix={stat.suffix} inView={isInView} />

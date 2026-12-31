@@ -1,11 +1,12 @@
 'use client';
 
 import { useRef, useState, FormEvent, useEffect } from 'react';
-import { motion, useInView, AnimatePresence } from 'framer-motion';
+import { motion, useInView } from 'framer-motion';
 import { Mail, Phone, MapPin, Send, CheckCircle, AlertCircle } from 'lucide-react';
 import { bio, socialLinks } from '@/lib/content';
 import { iconMap } from '@/lib/social-icons';
 import SectionHeading from '@/components/SectionHeading';
+import { sanitizeText, isValidEmail, LIMITS } from '@/lib/validation';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -32,6 +33,7 @@ interface InputFieldProps {
   value: string;
   isFocused: boolean;
   maxLength: number;
+  error?: string;
   onFocus: () => void;
   onBlur: () => void;
   onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
@@ -47,6 +49,7 @@ function InputField({
   value,
   isFocused,
   maxLength,
+  error,
   onFocus,
   onBlur,
   onChange,
@@ -80,13 +83,15 @@ function InputField({
           required
           rows={rows}
           maxLength={maxLength}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? `${name}-error` : undefined}
           placeholder={showFloating ? placeholder : ''}
-          className="
-            w-full px-3 py-3.5 bg-bg-card border border-border
+          className={`
+            w-full px-3 py-3.5 bg-bg-card border
             text-text-primary placeholder:text-text-tertiary/40 text-xs font-mono
             outline-none resize-none transition-all duration-200
-            focus:border-accent
-          "
+            ${error ? 'border-red-500' : 'border-border focus:border-accent'}
+          `}
         />
       ) : (
         <input
@@ -99,14 +104,21 @@ function InputField({
           onBlur={onBlur}
           required
           maxLength={maxLength}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? `${name}-error` : undefined}
           placeholder={showFloating ? placeholder : ''}
-          className="
-            w-full px-3 py-3.5 bg-bg-card border border-border
+          className={`
+            w-full px-3 py-3.5 bg-bg-card border
             text-text-primary placeholder:text-text-tertiary/40 text-xs font-mono
             outline-none transition-all duration-200
-            focus:border-accent
-          "
+            ${error ? 'border-red-500' : 'border-border focus:border-accent'}
+          `}
         />
+      )}
+      {error && (
+        <p id={`${name}-error`} className="text-[10px] text-red-500 font-mono mt-1">
+          {error}
+        </p>
       )}
       {showFloating && maxLength && value.length > maxLength * 0.8 && (
         <span className="absolute right-3 -bottom-4 font-mono text-[9px] text-text-tertiary tabular-nums">
@@ -119,7 +131,7 @@ function InputField({
 
 export default function Contact() {
   const sectionRef = useRef<HTMLDivElement>(null);
-  const isInView = useInView(sectionRef, { once: false, margin: '-100px' });
+  const isInView = useInView(sectionRef, { once: true, margin: '-100px' });
 
   const [formData, setFormData] = useState({
     name: '',
@@ -129,17 +141,28 @@ export default function Contact() {
     website: '', // honeypot — must stay empty
   });
 
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<
     'idle' | 'transmitting' | 'success' | 'error'
   >('idle');
   const [focusedField, setFocusedField] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState('');
 
   const [consoleLogs, setConsoleLogs] = useState<string[]>([]);
   const consoleEndRef = useRef<HTMLDivElement>(null);
+  const sendAnotherRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    consoleEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    consoleEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [consoleLogs]);
+
+  // Move focus to "Send Another" when the exchange resolves, so keyboard users
+  // aren't stranded at the top of the log panel.
+  useEffect(() => {
+    if (status === 'success' || status === 'error') {
+      sendAnotherRef.current?.focus();
+    }
+  }, [status]);
 
   const addLogWithDelay = (text: string, delay: number): Promise<void> => {
     return new Promise((resolve) => {
@@ -153,30 +176,61 @@ export default function Contact() {
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
-    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    if (fieldErrors[name]) {
+      setFieldErrors((prev) => {
+        const next = { ...prev };
+        delete next[name];
+        return next;
+      });
+    }
   };
 
-  const sanitize = (str: string) => str.replace(/<[^>]*>/g, '').replace(/[<>]/g, '');
+  const validate = (): boolean => {
+    const errors: Record<string, string> = {};
+    const cleanName = sanitizeText(formData.name, LIMITS.name, false);
+    const cleanEmail = sanitizeText(formData.email, LIMITS.email, false);
+    const cleanMessage = sanitizeText(formData.message, LIMITS.message, true);
+
+    if (!cleanName || cleanName.length < 2) {
+      errors.name = 'Please provide your name (at least 2 characters).';
+    }
+    if (!cleanEmail || !isValidEmail(cleanEmail)) {
+      errors.email = 'Please provide a valid email address.';
+    }
+    if (!cleanMessage || cleanMessage.length < 10) {
+      errors.message = 'Please provide a message of at least 10 characters.';
+    }
+
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+
+    if (!validate()) {
+      return;
+    }
+
     setStatus('transmitting');
     setConsoleLogs([]);
 
     await addLogWithDelay('> Starting connection...', 100);
-    await addLogWithDelay('> Connection established.', 300);
-    await addLogWithDelay('> Verifying content... Safe.', 300);
-    await addLogWithDelay('> Preparing message...', 200);
+    await addLogWithDelay('> Connection established.', 200);
+    await addLogWithDelay('> Sanitizing content and preventing XSS... Safe.', 200);
+    await addLogWithDelay('> Preparing message payload...', 150);
 
     const sanitized = {
-      name: sanitize(formData.name),
-      email: sanitize(formData.email),
-      subject: sanitize(formData.subject),
-      message: sanitize(formData.message),
-      website: formData.website, // honeypot passed through untouched
+      name: sanitizeText(formData.name, LIMITS.name, false),
+      email: sanitizeText(formData.email, LIMITS.email, false),
+      subject: sanitizeText(formData.subject, LIMITS.subject, false),
+      message: sanitizeText(formData.message, LIMITS.message, true),
+      website: formData.website, // honeypot passed through
     };
 
-    await addLogWithDelay('> Sending message...', 400);
+    await addLogWithDelay('> Transmitting to endpoint...', 300);
 
     try {
       const res = await fetch('/api/contact', {
@@ -186,19 +240,29 @@ export default function Contact() {
       });
 
       if (res.ok) {
-        await addLogWithDelay('> Response: 200 OK', 500);
-        await addLogWithDelay('> Message delivered successfully.', 300);
+        await addLogWithDelay('> Response: 200 OK', 300);
+        await addLogWithDelay('> Message delivered successfully.', 200);
+        setStatusMessage('Message delivered. I’ll get back to you soon.');
         setStatus('success');
         setFormData({ name: '', email: '', subject: '', message: '', website: '' });
+        setFieldErrors({});
       } else if (res.status === 429) {
-        await addLogWithDelay('> Error: Rate limit reached (429)', 500);
+        const errorData = await res.json().catch(() => ({}));
+        const msg = `Too many messages. ${errorData.error || 'Please wait a moment.'}`;
+        await addLogWithDelay(`> Error: Rate limit exceeded (429). ${msg}`, 300);
+        setStatusMessage(msg);
         setStatus('error');
       } else {
-        await addLogWithDelay(`> Error: Message rejected (${res.status})`, 500);
+        const errorData = await res.json().catch(() => ({}));
+        const msg = `Message rejected (${res.status}) — ${errorData.error || 'Validation failed'}`;
+        await addLogWithDelay(`> Error: ${msg}`, 300);
+        setStatusMessage(msg);
         setStatus('error');
       }
     } catch {
-      await addLogWithDelay('> Error: Connection timeout', 500);
+      const msg = 'Network connection timeout or offline.';
+      await addLogWithDelay(`> Error: ${msg}`, 400);
+      setStatusMessage(msg);
       setStatus('error');
     }
   };
@@ -284,6 +348,11 @@ export default function Contact() {
 
               {status === 'transmitting' || status === 'success' || status === 'error' ? (
                 <div className="flex-1 flex flex-col justify-between border border-border p-4 font-mono text-[11px]">
+                  {/* The whole form is replaced by this log, so the outcome must
+                      be announced — the console lines alone are visual-only. */}
+                  <div role="status" aria-live="polite" className="sr-only">
+                    {statusMessage}
+                  </div>
                   <div className="space-y-1.5 overflow-y-auto max-h-[220px]">
                     {consoleLogs.map((log, lIdx) => (
                       <div
@@ -291,7 +360,7 @@ export default function Contact() {
                         className={`${
                           log.toLowerCase().includes('success') || log.toLowerCase().includes('ok')
                             ? 'text-accent font-bold'
-                            : log.toLowerCase().includes('error') || log.toLowerCase().includes('timeout')
+                            : log.toLowerCase().includes('error') || log.toLowerCase().includes('timeout') || log.toLowerCase().includes('exceeded')
                             ? 'text-red-600 font-bold'
                             : 'text-text-secondary'
                         }`}
@@ -322,7 +391,12 @@ export default function Contact() {
                         )}
                       </span>
                       <button
-                        onClick={() => setStatus('idle')}
+                        ref={sendAnotherRef}
+                        onClick={() => {
+                          setStatus('idle');
+                          setStatusMessage('');
+                          setConsoleLogs([]);
+                        }}
                         className="px-4 py-2 border border-border text-text-primary hover:bg-text-primary hover:text-bg-primary transition-colors font-mono text-[10px] font-bold uppercase tracking-wider"
                       >
                         Send Another
@@ -351,7 +425,8 @@ export default function Contact() {
                       label="Name"
                       placeholder="Your Name"
                       value={formData.name}
-                      maxLength={100}
+                      maxLength={LIMITS.name}
+                      error={fieldErrors.name}
                       isFocused={focusedField === 'name'}
                       onFocus={() => setFocusedField('name')}
                       onBlur={() => setFocusedField(null)}
@@ -363,7 +438,8 @@ export default function Contact() {
                       type="email"
                       placeholder="you@example.com"
                       value={formData.email}
-                      maxLength={254}
+                      maxLength={LIMITS.email}
+                      error={fieldErrors.email}
                       isFocused={focusedField === 'email'}
                       onFocus={() => setFocusedField('email')}
                       onBlur={() => setFocusedField(null)}
@@ -374,7 +450,8 @@ export default function Contact() {
                       label="Subject"
                       placeholder="What is this about?"
                       value={formData.subject}
-                      maxLength={200}
+                      maxLength={LIMITS.subject}
+                      error={fieldErrors.subject}
                       isFocused={focusedField === 'subject'}
                       onFocus={() => setFocusedField('subject')}
                       onBlur={() => setFocusedField(null)}
@@ -385,7 +462,8 @@ export default function Contact() {
                       label="Message"
                       placeholder="Type your message here..."
                       value={formData.message}
-                      maxLength={4000}
+                      maxLength={LIMITS.message}
+                      error={fieldErrors.message}
                       isFocused={focusedField === 'message'}
                       onFocus={() => setFocusedField('message')}
                       onBlur={() => setFocusedField(null)}

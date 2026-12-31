@@ -25,7 +25,8 @@ const itemVariants = {
 
 export default function Experience() {
   const sectionRef = useRef<HTMLDivElement>(null);
-  const isInView = useInView(sectionRef, { once: false, margin: '-100px' });
+  // once: true — see About/Skills: re-animating on every scroll pass.
+  const isInView = useInView(sectionRef, { once: true, margin: '-100px' });
 
   return (
     <>
@@ -43,24 +44,25 @@ export default function Experience() {
           <div className="absolute left-3 top-0 bottom-0 w-0.5 bg-border" />
 
           <div className="space-y-8">
-            {experience.map((entry, index) => {
+            {experience.map((entry) => {
               const isCurrent = entry.period.toLowerCase().includes('present');
 
               return (
                 <motion.div
-                  key={entry.role + entry.company}
+                  key={`${entry.role}@${entry.company}`}
                   variants={itemVariants}
                   className="relative pl-10"
                 >
-                  {/* Timeline node */}
-                  <div className={`absolute left-0 top-2 h-[14px] w-[14px] border-2 border-border bg-bg-primary ${isCurrent ? 'bg-accent border-accent' : ''}`} />
+                  {/* Timeline node. The rail is centred at 13px; a 14px node at
+                      left-0 centres at 7px. -ml-[6px] puts it at 13px. */}
+                  <div className={`absolute left-3 top-2 -ml-[6px] h-[14px] w-[14px] border-2 border-border bg-bg-primary ${isCurrent ? 'bg-accent border-accent' : ''}`} />
 
                   {/* Content card */}
                   <div className="brutalist-card p-6">
                     {/* Header */}
                     <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
                       <div className="flex items-start gap-3">
-                        <Briefcase className="h-5 w-5 text-text-primary flex-shrink-0 mt-0.5" />
+                        <Briefcase className="h-5 w-5 text-text-primary flex-shrink-0 mt-0.5" aria-hidden="true" />
                         <div>
                           <h3 className="text-sm font-black font-heading uppercase text-text-primary">
                             {entry.role}
@@ -80,23 +82,23 @@ export default function Experience() {
                     {/* Meta */}
                     <div className="flex flex-wrap items-center gap-4 mb-4 font-mono text-[10px] text-text-tertiary">
                       <span className="flex items-center gap-1.5 border border-border px-2 py-0.5">
-                        <Calendar className="h-3 w-3" />
+                        <Calendar className="h-3 w-3" aria-hidden="true" />
                         {entry.period}
                       </span>
                       <span className="flex items-center gap-1.5">
-                        <MapPin className="h-3 w-3" />
+                        <MapPin className="h-3 w-3" aria-hidden="true" />
                         {entry.location}
                       </span>
                     </div>
 
                     {/* Highlights */}
                     <ul className="space-y-2 font-sans">
-                      {entry.highlights.map((highlight, hIdx) => (
+                      {entry.highlights.map((highlight) => (
                         <li
-                          key={hIdx}
+                          key={highlight}
                           className="flex items-start gap-3 text-xs text-text-secondary leading-relaxed"
                         >
-                          <span className="flex-shrink-0 text-text-primary font-bold mt-0.5 select-none">—</span>
+                          <span className="flex-shrink-0 text-text-primary font-bold mt-0.5 select-none" aria-hidden="true">—</span>
                           <span>{highlight}</span>
                         </li>
                       ))}

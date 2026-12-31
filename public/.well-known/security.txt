@@ -1,0 +1,5 @@
+Contact: mailto:tatibaraka@gmail.com
+Expires: 2028-01-01T00:00:00.000Z
+Preferred-Languages: en, sw
+Canonical: https://tatishayo.vercel.app/.well-known/security.txt
+Policy: https://tatishayo.vercel.app/

@@ -44,8 +44,9 @@ const cardVariants: Variants = {
 };
 
 export default function Testimonials() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: false, margin: '-80px' });
+  const ref = useRef<HTMLElement>(null);
+  // once: true — see About/Skills/Experience.
+  const isInView = useInView(ref, { once: true, margin: '-80px' });
 
   return (
     <>
@@ -61,21 +62,25 @@ export default function Testimonials() {
           initial="hidden"
           animate={isInView ? 'visible' : 'hidden'}
         >
-          {testimonials.map((t, i) => (
-            <motion.div key={i} variants={cardVariants}>
+          {testimonials.map((t) => (
+            <motion.div key={t.quote} variants={cardVariants}>
               <TiltCard>
-                <div className="brutalist-card p-8 h-full relative group">
-                  <Quote className="absolute top-4 left-4 h-16 w-16 text-border/10 group-hover:text-accent/10 transition-colors duration-300 pointer-events-none" />
+                {/* figure + blockquote + figcaption: quotable content with
+                    programmatically linked attribution. */}
+                <figure className="brutalist-card p-8 h-full relative group m-0">
+                  <Quote className="absolute top-4 left-4 h-16 w-16 text-border/10 group-hover:text-accent/10 transition-colors duration-300 pointer-events-none" aria-hidden="true" />
 
-                  <p className="text-sm text-text-secondary leading-relaxed italic relative z-10 pt-8 font-sans mb-6">
-                    &ldquo;{t.quote}&rdquo;
-                  </p>
+                  <blockquote className="relative z-10 pt-8 mb-6 m-0">
+                    <p className="text-sm text-text-secondary leading-relaxed italic font-sans">
+                      {t.quote}
+                    </p>
+                  </blockquote>
 
-                  <div className="relative z-10 pt-4 border-t border-border">
+                  <figcaption className="relative z-10 pt-4 border-t border-border">
                     <p className="font-bold text-text-primary font-mono text-xs uppercase tracking-wider">{t.author}</p>
                     <p className="text-[10px] text-accent font-mono mt-0.5 uppercase tracking-wider">{t.role}</p>
-                  </div>
-                </div>
+                  </figcaption>
+                </figure>
               </TiltCard>
             </motion.div>
           ))}
