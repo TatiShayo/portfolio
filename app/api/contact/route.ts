@@ -5,6 +5,7 @@ import {
   SlidingWindowRateLimiter,
   escapeHtmlEntities,
 } from '@/lib/validation';
+import { bio } from '@/lib/content';
 
 // In-memory sliding-window rate limiter: max 3 messages per 60 seconds per IP
 const rateLimiter = new SlidingWindowRateLimiter(60_000, 3, 2000);
@@ -61,10 +62,20 @@ export async function POST(request: Request) {
   const { name, email, subject, message } = validation.sanitizedData;
 
   const apiKey = process.env.RESEND_API_KEY;
-  const toAddress = process.env.CONTACT_TO_EMAIL || 'tatibaraka@gmail.com';
+  const toAddress = process.env.CONTACT_TO_EMAIL || bio.email;
   const fromAddress = process.env.CONTACT_FROM_EMAIL || 'Portfolio <onboarding@resend.dev>';
 
   if (!apiKey) {
+    // In production this must fail loudly. Answering 200 told visitors their
+    // message had been delivered while nothing was sent.
+    if (process.env.NODE_ENV === 'production') {
+      console.error('[contact] RESEND_API_KEY missing — message NOT delivered.');
+      return NextResponse.json(
+        { error: `The form can’t send right now. Please email me directly at ${bio.email}.` },
+        { status: 503 },
+      );
+    }
+
     // Safe dev/test mode without API key configured
     console.warn(
       '[contact] RESEND_API_KEY missing — message logged only. Set env var to deliver.'

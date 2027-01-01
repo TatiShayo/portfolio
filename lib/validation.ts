@@ -25,14 +25,27 @@ export const LIMITS = {
   message: 4000,
 } as const;
 
-// HTML tag stripper regex
-const TAG_REGEX = /<[^>]*>/g;
+// Markup only: "<" directly followed by a tag name, "/", "!" or "?". The looser
+// /<[^>]*>/ also deleted ordinary prose such as "is a < b and c > d?".
+const TAG_REGEX = /<\/?[a-zA-Z][^<>]*>|<[!?][^<>]*>/g;
 
 // Control character regex (excluding standard newlines \n (0x0A) and carriage return \r (0x0D))
 const CTRL_CHAR_REGEX = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/g;
 
 // All newline characters (\r, \n, \u2028, \u2029)
 const NEWLINE_REGEX = /[\r\n\u2028\u2029]/g;
+
+/** Removes tags, including ones that only appear after an inner tag is removed. */
+function stripTags(input: string): string {
+  let out = input;
+  // Bounded, so deliberately nested input cannot turn this quadratic.
+  for (let pass = 0; pass < 3; pass++) {
+    const next = out.replace(TAG_REGEX, '');
+    if (next === out) return out;
+    out = next;
+  }
+  return out.replace(/</g, '');
+}
 
 /**
  * Strips HTML tags and control characters from text.
@@ -45,7 +58,8 @@ export function sanitizeText(
 ): string {
   if (typeof input !== 'string') return '';
 
-  let sanitized = input.replace(TAG_REGEX, '').replace(CTRL_CHAR_REGEX, '');
+  // Cap before scanning: the request body is untrusted and can be megabytes.
+  let sanitized = stripTags(input.slice(0, maxLength * 4)).replace(CTRL_CHAR_REGEX, '');
 
   if (!allowNewlines) {
     sanitized = sanitized.replace(NEWLINE_REGEX, ' ');

@@ -25,6 +25,16 @@ const itemVariants = {
   },
 };
 
+type LogTone = 'info' | 'success' | 'error';
+
+const LOG_TONES: Record<LogTone, string> = {
+  info: 'text-text-secondary',
+  success: 'text-accent font-bold',
+  error: 'text-red-600 font-bold',
+};
+
+const AUTOCOMPLETE: Record<string, string> = { name: 'name', email: 'email' };
+
 interface InputFieldProps {
   name: string;
   label: string;
@@ -96,6 +106,7 @@ function InputField({
       ) : (
         <input
           type={type}
+          autoComplete={AUTOCOMPLETE[name]}
           id={name}
           name={name}
           value={value}
@@ -148,7 +159,7 @@ export default function Contact() {
   const [focusedField, setFocusedField] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState('');
 
-  const [consoleLogs, setConsoleLogs] = useState<string[]>([]);
+  const [consoleLogs, setConsoleLogs] = useState<{ text: string; tone: LogTone }[]>([]);
   const consoleEndRef = useRef<HTMLDivElement>(null);
   const sendAnotherRef = useRef<HTMLButtonElement>(null);
 
@@ -156,21 +167,16 @@ export default function Contact() {
     consoleEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [consoleLogs]);
 
-  // Move focus to "Send Another" when the exchange resolves, so keyboard users
-  // aren't stranded at the top of the log panel.
+  // Move focus to the follow-up button when the exchange resolves, so keyboard
+  // users aren't stranded at the top of the log panel.
   useEffect(() => {
     if (status === 'success' || status === 'error') {
-      sendAnotherRef.current?.focus();
+      sendAnotherRef.current?.focus({ preventScroll: true });
     }
   }, [status]);
 
-  const addLogWithDelay = (text: string, delay: number): Promise<void> => {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        setConsoleLogs((prev) => [...prev, text]);
-        resolve();
-      }, delay);
-    });
+  const addLog = (text: string, tone: LogTone = 'info') => {
+    setConsoleLogs((prev) => [...prev, { text, tone }]);
   };
 
   const handleChange = (
@@ -204,7 +210,9 @@ export default function Contact() {
     }
 
     setFieldErrors(errors);
-    return Object.keys(errors).length === 0;
+    const firstInvalid = Object.keys(errors)[0];
+    if (firstInvalid) document.getElementById(firstInvalid)?.focus();
+    return !firstInvalid;
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -215,12 +223,8 @@ export default function Contact() {
     }
 
     setStatus('transmitting');
+    setStatusMessage('');
     setConsoleLogs([]);
-
-    await addLogWithDelay('> Starting connection...', 100);
-    await addLogWithDelay('> Connection established.', 200);
-    await addLogWithDelay('> Sanitizing content and preventing XSS... Safe.', 200);
-    await addLogWithDelay('> Preparing message payload...', 150);
 
     const sanitized = {
       name: sanitizeText(formData.name, LIMITS.name, false),
@@ -230,7 +234,14 @@ export default function Contact() {
       website: formData.website, // honeypot passed through
     };
 
-    await addLogWithDelay('> Transmitting to endpoint...', 300);
+    // Only report things that actually happened, as they happen.
+    addLog('> Sending message...');
+
+    const fail = (msg: string) => {
+      addLog(`> Error: ${msg}`, 'error');
+      setStatusMessage(msg);
+      setStatus('error');
+    };
 
     try {
       const res = await fetch('/api/contact', {
@@ -240,30 +251,24 @@ export default function Contact() {
       });
 
       if (res.ok) {
-        await addLogWithDelay('> Response: 200 OK', 300);
-        await addLogWithDelay('> Message delivered successfully.', 200);
+        addLog('> Message delivered.', 'success');
         setStatusMessage('Message delivered. I’ll get back to you soon.');
         setStatus('success');
         setFormData({ name: '', email: '', subject: '', message: '', website: '' });
         setFieldErrors({});
-      } else if (res.status === 429) {
-        const errorData = await res.json().catch(() => ({}));
-        const msg = `Too many messages. ${errorData.error || 'Please wait a moment.'}`;
-        await addLogWithDelay(`> Error: Rate limit exceeded (429). ${msg}`, 300);
-        setStatusMessage(msg);
-        setStatus('error');
+        return;
+      }
+
+      const errorData = await res.json().catch(() => ({}));
+      if (res.status === 429) {
+        fail(`Too many messages. ${errorData.error || 'Please wait a moment.'}`);
+      } else if (res.status >= 500) {
+        fail(errorData.error || `Delivery failed. Please email me at ${bio.email}.`);
       } else {
-        const errorData = await res.json().catch(() => ({}));
-        const msg = `Message rejected (${res.status}) — ${errorData.error || 'Validation failed'}`;
-        await addLogWithDelay(`> Error: ${msg}`, 300);
-        setStatusMessage(msg);
-        setStatus('error');
+        fail(`Message rejected (${res.status}) — ${errorData.error || 'Validation failed'}`);
       }
     } catch {
-      const msg = 'Network connection timeout or offline.';
-      await addLogWithDelay(`> Error: ${msg}`, 400);
-      setStatusMessage(msg);
-      setStatus('error');
+      fail('Network connection timeout or offline.');
     }
   };
 
@@ -355,17 +360,8 @@ export default function Contact() {
                   </div>
                   <div className="space-y-1.5 overflow-y-auto max-h-[220px]">
                     {consoleLogs.map((log, lIdx) => (
-                      <div
-                        key={lIdx}
-                        className={`${
-                          log.toLowerCase().includes('success') || log.toLowerCase().includes('ok')
-                            ? 'text-accent font-bold'
-                            : log.toLowerCase().includes('error') || log.toLowerCase().includes('timeout') || log.toLowerCase().includes('exceeded')
-                            ? 'text-red-600 font-bold'
-                            : 'text-text-secondary'
-                        }`}
-                      >
-                        {log}
+                      <div key={lIdx} className={LOG_TONES[log.tone]}>
+                        {log.text}
                       </div>
                     ))}
                     <div ref={consoleEndRef} />
@@ -399,7 +395,7 @@ export default function Contact() {
                         }}
                         className="px-4 py-2 border border-border text-text-primary hover:bg-text-primary hover:text-bg-primary transition-colors font-mono text-[10px] font-bold uppercase tracking-wider"
                       >
-                        Send Another
+                        {status === 'success' ? 'Send Another' : 'Try Again'}
                       </button>
                     </motion.div>
                   )}

@@ -22,6 +22,16 @@ describe('Validation & Sanitization Module', () => {
       expect(output).toBe('Line 1  Line 2');
     });
 
+    it('keeps comparisons and other non-markup angle brackets', () => {
+      expect(sanitizeText('is a < b and c > d true?')).toBe('is a < b and c > d true?');
+      expect(sanitizeText('ping <3 -> done')).toBe('ping <3 -> done');
+    });
+
+    it('does not reassemble a tag from nested fragments', () => {
+      expect(sanitizeText('<<b>script>alert(1)')).toBe('alert(1)');
+      expect(sanitizeText('<'.repeat(50) + 'a>'.repeat(50))).not.toContain('<');
+    });
+
     it('strips control characters', () => {
       const input = 'Test\u0000\u0007\u001FString';
       const output = sanitizeText(input);
