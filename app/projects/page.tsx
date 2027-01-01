@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { SITE_URL } from '@/lib/site';
+import { pageMetadata } from '@/lib/metadata';
 import { projects } from '@/lib/content';
 import { breadcrumbJsonLd, projectsCollectionJsonLd } from '@/lib/schema';
 import JsonLd from '@/components/JsonLd';
@@ -9,16 +10,12 @@ import { ArrowLeft } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'Projects',
-  description:
-    'Case studies of Tati Baraka Shayo\'s work in research, networking, IT support, and data management.',
-  alternates: { canonical: '/projects' },
-  openGraph: {
-    title: 'Projects — Tati Baraka Shayo',
+  ...pageMetadata({
+    path: '/projects',
+    socialTitle: 'Projects — Tati Baraka Shayo',
     description:
-      'Case studies of work in research, networking, IT support, and data management.',
-    url: `${SITE_URL}/projects`,
-    type: 'website',
-  },
+      'Case studies by Tati Baraka Shayo: web, systems, AI and security engineering, plus networking, IT support and research work.',
+  }),
 };
 
 export default function ProjectsIndexPage() {

@@ -3,15 +3,20 @@ import Link from 'next/link';
 import { ArrowLeft, Download, FileJson } from 'lucide-react';
 import { bio, skills, experience, education } from '@/lib/content';
 import { SITE_HOST } from '@/lib/site';
+import { pageMetadata } from '@/lib/metadata';
 import { breadcrumbJsonLd, cvProfileJsonLd } from '@/lib/schema';
 import JsonLd from '@/components/JsonLd';
 import PrintButton from '@/components/PrintButton';
 
 export const metadata: Metadata = {
   title: 'CV — text-only, ATS-friendly',
-  description:
-    'A plain-text version of Tati Baraka Shayo\'s CV that ATS scanners and crawlers parse cleanly.',
-  alternates: { canonical: '/cv' },
+  ...pageMetadata({
+    path: '/cv',
+    socialTitle: 'CV — Tati Baraka Shayo',
+    description:
+      'A plain-text version of Tati Baraka Shayo\'s CV that ATS scanners and crawlers parse cleanly.',
+    type: 'profile',
+  }),
 };
 
 const techSkills = skills.filter((s) => s.category === 'technical');

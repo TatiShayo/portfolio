@@ -1,7 +1,8 @@
 import { ImageResponse } from 'next/og';
+import { OG_IMAGE } from '@/lib/metadata';
 
 // Spec for crawlers
-export const alt = 'Tati Baraka Shayo — IT Professional & Researcher · Nairobi, Kenya';
+export const alt = OG_IMAGE.alt;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 export const runtime = 'edge';
@@ -28,7 +29,7 @@ export default async function Image() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
             <div style={{ width: 14, height: 14, background: '#34d399' }} />
             <span style={{ fontSize: 18, letterSpacing: 8, textTransform: 'uppercase', color: '#999' }}>
-              Portfolio · 2025
+              Portfolio
             </span>
           </div>
           <span style={{ fontSize: 18, letterSpacing: 6, textTransform: 'uppercase', color: '#999' }}>
@@ -58,7 +59,7 @@ export default async function Image() {
         {/* Bottom info */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, borderTop: '2px solid #333', paddingTop: 22 }}>
           <span style={{ fontSize: 32, color: '#e8e8e8', fontWeight: 700 }}>
-            IT Professional &amp; Researcher
+            Web Design · Cybersecurity · AI Automation
           </span>
           <div style={{ display: 'flex', gap: 32, fontSize: 20, color: '#999', letterSpacing: 4, textTransform: 'uppercase' }}>
             <span>· CCNA I–III</span>

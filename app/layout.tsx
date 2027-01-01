@@ -5,18 +5,16 @@ import { inter, spaceGrotesk, jetbrainsMono, caveat } from './fonts';
 import JsonLd from '@/components/JsonLd';
 import Providers from './providers';
 import { SITE_URL } from '@/lib/site';
+import { SITE_TITLE, SITE_DESCRIPTION } from '@/lib/metadata';
 import { webSiteJsonLd } from '@/lib/schema';
 import './globals.css';
 
-const DESCRIPTION =
-  'Portfolio of Tati Baraka Shayo: Web Designer, Systems & Full-Stack Software Engineer, Cybersecurity & AI Agent Automation Specialist based in Nairobi, Kenya.';
-
 export const metadata: Metadata = {
   title: {
-    default: 'Tati Baraka Shayo | Web Design, Cybersecurity & AI Automation',
+    default: SITE_TITLE,
     template: '%s | Tati Baraka Shayo',
   },
-  description: DESCRIPTION,
+  description: SITE_DESCRIPTION,
   applicationName: 'Tati Baraka Shayo Portfolio',
   authors: [{ name: 'Tati Baraka Shayo', url: SITE_URL }],
   creator: 'Tati Baraka Shayo',
@@ -41,24 +39,21 @@ export const metadata: Metadata = {
     icon: [
       { url: '/favicon.svg', type: 'image/svg+xml' },
     ],
-    apple: '/favicon.svg',
   },
   metadataBase: new URL(SITE_URL),
-  alternates: {
-    canonical: '/',
-  },
+  // No canonical or og:url here: they are inherited, and made the 404 page and
+  // any page without its own declare the home page as canonical.
   openGraph: {
-    title: 'Tati Baraka Shayo | Web Design, Cybersecurity & AI Automation',
-    description: DESCRIPTION,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     type: 'website',
     locale: 'en_KE',
-    url: SITE_URL,
     siteName: 'Tati Baraka Shayo',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Tati Baraka Shayo | Web Design, Cybersecurity & AI Automation',
-    description: DESCRIPTION,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     creator: '@tatibaraka',
   },
   robots: {
@@ -87,6 +82,8 @@ export const viewport: Viewport = {
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
+  // Other JSON-LD on the site references the person by this id.
+  '@id': `${SITE_URL}/#person`,
   name: 'Tati Baraka Shayo',
   givenName: 'Tati',
   familyName: 'Shayo',
@@ -96,7 +93,7 @@ const jsonLd = {
   email: 'mailto:tatibaraka@gmail.com',
   telephone: '+254110018700',
   jobTitle: 'Web Designer, Cybersecurity & AI Agent Automation Specialist',
-  description: DESCRIPTION,
+  description: SITE_DESCRIPTION,
   address: {
     '@type': 'PostalAddress',
     addressLocality: 'Nairobi',

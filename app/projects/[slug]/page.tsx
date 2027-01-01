@@ -6,7 +6,7 @@ import {
   Target, Workflow, TrendingUp, BookOpen, MapPin, User, Layers,
 } from 'lucide-react';
 import { getProjectBySlug, getProjectSlugs, getRelatedProjects, projectCategories, getStatusMeta } from '@/lib/content';
-import { SITE_URL } from '@/lib/site';
+import { pageMetadata } from '@/lib/metadata';
 import { breadcrumbJsonLd, projectArticleJsonLd, webPageJsonLd } from '@/lib/schema';
 import JsonLd from '@/components/JsonLd';
 import ProjectArt from '@/components/ProjectArt';
@@ -29,15 +29,17 @@ export async function generateMetadata(props: { params: Params }): Promise<Metad
   // Call notFound() here as well, so the metadata request 404s instead of
   // serving a crawlable "Project not found" title.
   if (!project) notFound();
-  const url = `${SITE_URL}/projects/${slug}`;
-  return {
-    title: project.title,
+  const socialTitle = `${project.title} — Tati Baraka Shayo`;
+  const base = pageMetadata({
+    path: `/projects/${slug}`,
+    socialTitle,
     description: project.tagline,
-    alternates: { canonical: `/projects/${slug}` },
+  });
+  return {
+    ...base,
+    title: project.title,
     openGraph: {
-      title: `${project.title} — Tati Baraka Shayo`,
-      description: project.tagline,
-      url,
+      ...base.openGraph,
       type: 'article',
       publishedTime: project.datePublished,
       modifiedTime: project.dateModified,

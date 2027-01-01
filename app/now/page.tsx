@@ -2,19 +2,18 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, Calendar, MapPin, Coffee, BookOpen, Wrench } from 'lucide-react';
 import { SITE_URL } from '@/lib/site';
+import { pageMetadata } from '@/lib/metadata';
 import { breadcrumbJsonLd } from '@/lib/schema';
 import JsonLd from '@/components/JsonLd';
 
 export const metadata: Metadata = {
-  title: '/now — Tati Baraka Shayo',
-  description: "What Tati is focused on right now — current work, study, and reading.",
-  alternates: { canonical: '/now' },
-  openGraph: {
-    title: '/now — Tati Baraka Shayo',
-    description: "What Tati is focused on right now — current work, study, and reading.",
-    url: `${SITE_URL}/now`,
+  title: '/now', // the layout template appends the name
+  ...pageMetadata({
+    path: '/now',
+    socialTitle: '/now — Tati Baraka Shayo',
+    description: 'What Tati is focused on right now — current work, study, and reading.',
     type: 'profile',
-  },
+  }),
 };
 
 // Hardcoded for now — bump the `updated` date when you change anything.

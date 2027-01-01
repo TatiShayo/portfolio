@@ -1,4 +1,5 @@
 import dynamic from 'next/dynamic';
+import { pageMetadata, SITE_TITLE, SITE_DESCRIPTION } from '@/lib/metadata';
 import Hero from '@/components/Hero';
 import MarqueeTicker from '@/components/MarqueeTicker';
 import StatsCounter from '@/components/StatsCounter';
@@ -35,6 +36,12 @@ const marqueeItemsAlt = [
   'IT Support & Security',
   'Research & Writing',
 ];
+
+export const metadata = pageMetadata({
+  path: '/',
+  socialTitle: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+});
 
 /**
  * Server Component.
