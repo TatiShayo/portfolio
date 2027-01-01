@@ -293,9 +293,6 @@ export default function CommandPalette() {
     return groups;
   }, [filtered]);
 
-  // Reset active index when filter changes
-  useEffect(() => setActiveIdx(0), [query]);
-
   // Keep the active option scrolled into view as ↑↓ moves the highlight.
   useEffect(() => {
     const el = listRef.current?.querySelector<HTMLElement>('[data-active="true"]');
@@ -366,7 +363,12 @@ export default function CommandPalette() {
               <input
                 ref={inputRef}
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  // Same update as the query: resetting in an effect left a
+                  // moment where Enter hit a hovered index that no longer exists.
+                  setActiveIdx(0);
+                }}
                 onKeyDown={handleKeyDown}
                 placeholder="Search commands, navigate, switch theme…"
                 className="flex-1 bg-transparent outline-none border-none text-sm text-text-primary placeholder:text-text-tertiary/60 font-sans"

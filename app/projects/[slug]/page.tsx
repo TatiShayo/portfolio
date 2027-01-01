@@ -102,7 +102,7 @@ export default async function ProjectPage(props: { params: Params }) {
             )}
           </div>
 
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-black font-heading uppercase tracking-tighter leading-[0.95] text-text-primary mb-4">
+          <h1 className="[overflow-wrap:anywhere] text-4xl sm:text-5xl md:text-6xl font-black font-heading uppercase tracking-tighter leading-[0.95] text-text-primary mb-4">
             {project.title}
           </h1>
 

@@ -360,7 +360,7 @@ function FeaturedCard({ project }: { project: Project }) {
         </span>
       </div>
 
-      <h2 className="text-2xl sm:text-3xl font-black font-heading uppercase tracking-tight text-text-primary group-hover:text-accent transition-colors mb-2">
+      <h2 className="text-xl sm:text-3xl [overflow-wrap:anywhere] font-black font-heading uppercase tracking-tight text-text-primary group-hover:text-accent transition-colors mb-2">
         {project.title}
       </h2>
 
