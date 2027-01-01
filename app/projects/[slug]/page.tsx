@@ -202,13 +202,13 @@ export default async function ProjectPage(props: { params: Params }) {
             </h2>
           </div>
 
-          {/* The rail is a 2px border at the container's left edge, so its
-              centre is at 1px. A node at -left-[27px] with a 14px width
-              centres at 7px — 6px off the line. Compute from the node width. */}
+          {/* The node is positioned from the <li>, which starts 26px in (2px
+              border + pl-6). Rail centre (1px) minus half the node (7px) minus
+              that inset = -32px. */}
           <ol className="relative pl-6 border-l-2 border-border space-y-6">
             {project.approach.map((step, i) => (
               <li key={step.label} className="relative">
-                <div className="absolute -left-[6px] top-1 h-3.5 w-3.5 bg-bg-primary border-2 border-text-primary flex items-center justify-center">
+                <div className="absolute -left-[32px] top-1 h-3.5 w-3.5 bg-bg-primary border-2 border-text-primary flex items-center justify-center">
                   <span className="font-mono text-[7px] font-bold text-text-primary">{i + 1}</span>
                 </div>
                 <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-text-primary mb-1.5">

@@ -52,7 +52,7 @@ export default function MarqueeTicker({ items, speed = 35, direction = 'left', c
           type="button"
           onClick={() => setPaused((p) => !p)}
           aria-label={paused ? 'Resume marquee' : 'Pause marquee'}
-          className="absolute right-2 top-1/2 -translate-y-1/2 h-6 w-6 flex items-center justify-center border border-border bg-bg-primary/80 backdrop-blur-sm text-text-tertiary hover:text-accent opacity-0 group-hover:opacity-100 transition-opacity"
+          className="absolute right-2 top-1/2 -translate-y-1/2 h-6 w-6 flex items-center justify-center border border-border bg-bg-primary/80 backdrop-blur-sm text-text-tertiary hover:text-accent opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity"
         >
           {paused ? <Play className="h-3 w-3" /> : <Pause className="h-3 w-3" />}
         </button>

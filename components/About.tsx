@@ -131,20 +131,20 @@ export default function About() {
                 <span className="font-mono text-[10px] text-text-tertiary">03</span>
               </div>
 
-              {/* The `border-l-2` rail occupies 0–2px (centre 1px). A node at
-                  -left-[25px] with w-3 (12px) centres at 7px — 6px off.
-                  Derive from the node's own width instead. */}
+              {/* The node is positioned from the item, which starts 26px in from
+                  the rail's container (2px border + pl-6). Rail centre (1px)
+                  minus half the node (6px) minus that inset = -31px. */}
               <div className="relative pl-6 border-l-2 border-border space-y-6">
                 {education.map((edu, idx) => (
                   <div key={edu.course + edu.period} className="relative group">
                     {/* Timeline node */}
-                    <div className="absolute -left-[5px] top-1 h-3 w-3 bg-text-primary group-hover:bg-accent transition-colors duration-200" />
+                    <div className="absolute -left-[31px] top-1 h-3 w-3 bg-text-primary group-hover:bg-accent transition-colors duration-200" />
 
                     <div className="space-y-1.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h4 className="text-sm font-bold text-text-primary font-heading">
+                        <h3 className="text-sm font-bold text-text-primary font-heading">
                           {edu.course}
-                        </h4>
+                        </h3>
                         <span className="font-mono text-[10px] text-text-tertiary flex items-center gap-1 border border-border px-2 py-0.5">
                           <Calendar className="h-3 w-3" aria-hidden="true" />
                           {edu.period}

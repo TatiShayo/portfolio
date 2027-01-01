@@ -54,7 +54,7 @@ export default function ShortcutsHelp() {
       closeRef.current?.focus();
       return;
     }
-    restoreFocusRef.current?.focus?.();
+    restoreFocusRef.current?.focus?.({ preventScroll: true });
     restoreFocusRef.current = null;
   }, [open]);
 
@@ -94,6 +94,7 @@ export default function ShortcutsHelp() {
           transition={{ duration: 0.15 }}
           className="fixed inset-0 z-[9990] flex items-center justify-center bg-black/50 backdrop-blur-sm px-4"
           onClick={() => setOpen(false)}
+          data-lenis-prevent
         >
           {/* Backdrop is decoration — hidden from AT so it isn't a focusable,
               announced sibling of the dialog it sits behind. */}

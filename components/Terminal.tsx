@@ -6,6 +6,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { Terminal as TerminalIcon, Shield, Square } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { bio, skills, experience, projects, education } from '@/lib/content';
+import { TERMINAL_RUN_EVENT, takeTerminalCommand } from '@/lib/terminal-bus';
 
 interface LogLine {
   id: number;
@@ -832,7 +833,10 @@ export default function Terminal() {
   // ── Submit handler ────────────────────────────────────────────────────
   const handleCommandSubmit = (e: FormEvent) => {
     e.preventDefault();
-    const raw = inputVal.trim();
+    execute(inputVal.trim());
+  };
+
+  const execute = (raw: string) => {
     if (!raw) return;
 
     // Pipes: run the first command, then filter its output through
@@ -901,6 +905,21 @@ export default function Terminal() {
     setHistoryIdx(-1);
     setInputVal('');
   };
+
+  // Commands requested from elsewhere on the site (command palette). The ref
+  // keeps the listener calling the latest `execute` without re-subscribing.
+  const executeRef = useRef(execute);
+  executeRef.current = execute;
+  useEffect(() => {
+    if (!booted) return;
+    const runRequested = () => {
+      const command = takeTerminalCommand();
+      if (command) executeRef.current(command);
+    };
+    runRequested();
+    window.addEventListener(TERMINAL_RUN_EVENT, runRequested);
+    return () => window.removeEventListener(TERMINAL_RUN_EVENT, runRequested);
+  }, [booted]);
 
   // Persist input history whenever it changes — single write site.
   useEffect(() => {

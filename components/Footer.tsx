@@ -89,7 +89,7 @@ export default function Footer() {
         {/* Live clock + attribution */}
         <div className="mt-6 pt-4 border-t border-border/20 flex flex-wrap items-center justify-between gap-3">
           <NairobiClock />
-          <p className="text-[10px] text-text-tertiary/60 font-mono uppercase tracking-[0.2em]">
+          <p className="text-[10px] text-text-tertiary font-mono uppercase tracking-[0.2em]">
             Designed &amp; built by Tati Baraka Shayo · Press <kbd className="px-1 border border-border">⌘K</kbd>
           </p>
         </div>

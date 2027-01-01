@@ -57,7 +57,7 @@ export default function NotFound() {
 
         <div className="editorial-rule mt-8" />
 
-        <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-text-tertiary/40 mt-4">
+        <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-text-tertiary mt-4">
           Tati Baraka Shayo · Portfolio
         </p>
       </div>

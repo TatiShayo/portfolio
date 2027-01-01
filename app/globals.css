@@ -243,17 +243,12 @@ body::before {
   border-radius: 2px;
 }
 
-/* sr-only utility — used by skip-to-content link */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border-width: 0;
+/* `sr-only` comes from Tailwind. A hand-written copy here was unlayered, so it
+   beat `focus:not-sr-only` and the skip link never became visible. */
+
+/* The skip link's target is focused programmatically; no ring around a page. */
+#main-content:focus {
+  outline: none;
 }
 
 /* ── High contrast preference ── */
@@ -287,9 +282,33 @@ body::before {
 
 /* ── Print styles — turn the portfolio into a printable backup CV ── */
 @media print {
+  /* Paper is white whatever the screen theme is: dark mode used to print
+     near-white text on white. */
+  :root,
+  html.dark {
+    --theme-bg-primary: #ffffff;
+    --theme-bg-secondary: #ffffff;
+    --theme-bg-card: #ffffff;
+    --theme-bg-elevated: #ffffff;
+    --theme-text-primary: #000000;
+    --theme-text-secondary: #222222;
+    --theme-text-tertiary: #444444;
+    --theme-accent: #047857;
+    --theme-accent-on: #ffffff;
+    --theme-border: #000000;
+    --theme-border-strong: #000000;
+  }
+
+  /* Scroll-reveal blocks that were never scrolled into view are still at
+     opacity 0 inline; show them on paper. */
+  [style*="opacity: 0"],
+  [style*="opacity:0"] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
   /* Hide chrome: nav, footer, cursor, scroll bars, mobile bottom nav, modals */
   nav, footer,
-  [data-cursor],
   .scrollbar-hide,
   #scroll-to-top,
   .no-print {

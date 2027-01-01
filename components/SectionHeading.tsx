@@ -19,10 +19,9 @@ function slugify(s: string): string {
 
 export default function SectionHeading({ title, slug }: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  // Deliberately `once: false` here (unlike the section wrappers): this
-  // component only animates its own heading, not a subtree of children, so
-  // re-running the 0.5s tween on a return scroll is cheap and intentional.
-  const isInView = useInView(ref, { once: false, margin: '-100px' });
+  // `once: true`: otherwise headings fade back out after they scroll past,
+  // and are missing from print and full-page captures.
+  const isInView = useInView(ref, { once: true, margin: '-100px' });
   const prefersReducedMotion = useReducedMotion();
   const id = slug || slugify(title);
   const [copied, setCopied] = useState(false);

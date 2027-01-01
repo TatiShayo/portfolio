@@ -122,14 +122,14 @@ export default function NowPage() {
             href="https://nownownow.com/about"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-accent hover:text-accent-hover underline-offset-4 hover:underline"
+            className="text-accent hover:text-accent-hover underline underline-offset-4"
           >
             /now page
           </a>
           {' '}— a snapshot of where my attention is, not a backlog. If you&apos;re reading this and want to chat,{' '}
           <a
             href="mailto:tatibaraka@gmail.com"
-            className="text-accent hover:text-accent-hover underline-offset-4 hover:underline"
+            className="text-accent hover:text-accent-hover underline underline-offset-4"
           >
             reach out
           </a>.

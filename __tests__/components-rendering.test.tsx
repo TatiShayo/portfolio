@@ -234,13 +234,17 @@ describe('React Component Rendering & Resilience', () => {
   });
 
   describe('MobileBottomNav Component', () => {
-    it('renders navigation buttons for mobile users', () => {
+    it('renders section links that also work from sub-pages', () => {
       render(<MobileBottomNav />);
-      expect(screen.getByRole('button', { name: /home/i })).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: /about/i })).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: /skills/i })).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: /projects/i })).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: /contact/i })).toBeInTheDocument();
+      for (const [name, href] of [
+        ['Home', '/#hero'],
+        ['About', '/#about'],
+        ['Skills', '/#skills'],
+        ['Projects', '/#projects'],
+        ['Contact', '/#contact'],
+      ]) {
+        expect(screen.getByRole('link', { name })).toHaveAttribute('href', href);
+      }
     });
   });
 

@@ -159,8 +159,8 @@ export default function RootLayout({
       <body className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} ${caveat.variable} font-sans antialiased`}>
         {/* Skip-to-content for keyboard / screen-reader users. */}
         <a
-          href="#hero"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[10000] focus:px-4 focus:py-2 focus:bg-accent focus:text-white focus:font-mono focus:text-xs focus:uppercase focus:tracking-wider focus:font-bold"
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[10000] focus:px-4 focus:py-2 focus:bg-accent focus:text-accent-on focus:font-mono focus:text-xs focus:uppercase focus:tracking-wider focus:font-bold"
         >
           Skip to content
         </a>

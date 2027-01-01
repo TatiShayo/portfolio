@@ -42,6 +42,9 @@ export default function CustomCursor() {
 
     const handleMouseOver = (e: MouseEvent) => {
       const target = e.target instanceof Element ? e.target : null;
+      // Over text fields, step aside so the I-beam stays usable.
+      const overText = Boolean(target?.closest('input, textarea, [contenteditable="true"]'));
+      if (dotRef.current) dotRef.current.style.opacity = overText ? '0' : '1';
       const interactive = target?.closest('a, button, [data-cursor]');
       if (interactive) {
         setIsHovering(true);
@@ -73,12 +76,14 @@ export default function CustomCursor() {
           html.cursor-active *,
           html.cursor-active *::before,
           html.cursor-active *::after { cursor: none !important; }
+          html.cursor-active input,
+          html.cursor-active textarea { cursor: text !important; }
         }
       `}</style>
 
       <div
         ref={dotRef}
-        className="fixed top-0 left-0 z-[9999] pointer-events-none"
+        className="no-print fixed top-0 left-0 z-[9999] pointer-events-none"
         style={{ willChange: 'transform' }}
       >
         <div

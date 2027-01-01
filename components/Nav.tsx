@@ -1,15 +1,17 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import { navLinks } from '@/lib/content';
 import { useCommandPalette } from '@/lib/command-palette';
+import { useActiveSection } from '@/lib/use-active-section';
+import { scrollToSection } from '@/lib/scroll-to-section';
 import ThemeToggle from './ThemeToggle';
-import ScrollProgress from './ScrollProgress';
 
 export default function Nav() {
-  const [activeSection, setActiveSection] = useState('hero');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -32,43 +34,29 @@ export default function Nav() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // IntersectionObserver for active section tracking
-  useEffect(() => {
-    const sections: Element[] = navLinks
-      .map((link) => document.querySelector(link.href))
-      .filter((el): el is Element => el !== null);
+  const pathname = usePathname();
+  const activeSection = useActiveSection();
 
-    if (sections.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const id = entry.target.getAttribute('id');
-            if (id) setActiveSection(id);
-          }
-        });
-      },
-      { rootMargin: '-40% 0px -55% 0px', threshold: 0 },
-    );
-
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
-  }, []);
-
-  const handleClick = (href: string) => {
+  const handleClick = (e: React.MouseEvent, href: string) => {
     setMobileOpen(false);
-    const el = document.querySelector(href);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
+    // On `/` scroll in place; elsewhere let <Link> navigate to `/#section`.
+    if (scrollToSection(href, pathname)) e.preventDefault();
   };
+
+  // Escape closes the mobile menu.
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobileOpen]);
 
   const { toggle } = useCommandPalette();
 
   return (
     <>
-      <ScrollProgress />
       <nav
       aria-label="Primary"
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
@@ -80,16 +68,13 @@ export default function Nav() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <a
-            href="#hero"
-            onClick={(e) => {
-              e.preventDefault();
-              handleClick('#hero');
-            }}
+          <Link
+            href="/"
+            onClick={(e) => handleClick(e, '#hero')}
             className="text-lg font-bold font-heading text-accent hover:text-accent-hover transition-colors"
           >
             Tati B. Shayo
-          </a>
+          </Link>
 
           {/* Desktop nav links */}
           <div className="hidden md:flex items-center gap-1">
@@ -97,17 +82,14 @@ export default function Nav() {
               const sectionId = link.href.replace('#', '');
               const isActive = activeSection === sectionId;
               return (
-                <a
+                <Link
                   key={link.name}
-                  href={link.href}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleClick(link.href);
-                  }}
+                  href={`/${link.href}`}
+                  onClick={(e) => handleClick(e, link.href)}
                   className={`relative px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
                     isActive ? 'text-accent-on font-semibold' : 'text-text-secondary hover:text-text-primary'
                   }`}
-                  aria-current={isActive ? 'page' : undefined}
+                  aria-current={isActive ? 'location' : undefined}
                 >
                   {link.name}
                   {isActive && (
@@ -117,7 +99,7 @@ export default function Nav() {
                       transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                     />
                   )}
-                </a>
+                </Link>
               );
             })}
 
@@ -125,11 +107,12 @@ export default function Nav() {
             <button
               type="button"
               onClick={toggle}
-              aria-label="Open command palette"
+              aria-keyshortcuts="Meta+K Control+K"
               className="ml-2 hidden lg:inline-flex items-center gap-1.5 px-2 py-1 border border-border-strong text-[10px] font-mono uppercase tracking-widest text-text-tertiary hover:text-accent hover:border-accent transition-colors"
             >
               <kbd className="font-mono">⌘K</kbd>
               <span>menu</span>
+              <span className="sr-only"> (open command palette)</span>
             </button>
 
             <div className="ml-3">
@@ -167,22 +150,19 @@ export default function Nav() {
                 const sectionId = link.href.replace('#', '');
                 const isActive = activeSection === sectionId;
                 return (
-                  <a
+                  <Link
                     key={link.name}
-                    href={link.href}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      handleClick(link.href);
-                    }}
+                    href={`/${link.href}`}
+                    onClick={(e) => handleClick(e, link.href)}
                     className={`block px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
                       isActive
                         ? 'text-accent bg-accent/10'
                         : 'text-text-secondary hover:text-text-primary hover:bg-bg-card'
                     }`}
-                    aria-current={isActive ? 'page' : undefined}
+                    aria-current={isActive ? 'location' : undefined}
                   >
                     {link.name}
-                  </a>
+                  </Link>
                 );
               })}
             </div>

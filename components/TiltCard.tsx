@@ -68,7 +68,7 @@ export default function TiltCard({ children, className = '' }: TiltCardProps) {
           className="pointer-events-none absolute inset-0 transition-opacity duration-300"
           style={{
             opacity: spot.active ? 1 : 0,
-            background: `radial-gradient(280px circle at ${spot.x}px ${spot.y}px, color-mix(in srgb, var(--accent) 16%, transparent), transparent 72%)`,
+            background: `radial-gradient(280px circle at ${spot.x}px ${spot.y}px, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 72%)`,
           }}
         />
       )}
