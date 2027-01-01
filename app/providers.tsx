@@ -7,7 +7,6 @@ import ScrollProgress from '@/components/ScrollProgress';
 import ScrollToTop from '@/components/ScrollToTop';
 import SmoothScroll from '@/components/SmoothScroll';
 import CustomCursor from '@/components/CustomCursor';
-import LoadingScreen from '@/components/LoadingScreen';
 import StickySection from '@/components/StickySection';
 import KeyboardShortcuts from '@/components/KeyboardShortcuts';
 import ShortcutsHelp from '@/components/ShortcutsHelp';
@@ -18,7 +17,6 @@ import EasterEggs from '@/components/EasterEggs';
 export default function Providers({ children }: { children: React.ReactNode }) {
   return (
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-      <LoadingScreen />
       <CustomCursor />
       <ScrollProgress />
       <StickySection />

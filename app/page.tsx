@@ -46,17 +46,14 @@ export const metadata = pageMetadata({
 /**
  * Server Component.
  *
- * This was `'use client'` + a framer-motion `<motion.main>` fade, which forced
- * the whole page shell through the JS bundle and gated a 0.4s opacity
- * animation on top of the loading screen. The fade is now a CSS keyframe
- * (see globals.css `.page-enter`), so the shell ships as markup and the
- * client islands stay isolated.
+ * The page shell ships as markup and the client islands stay isolated. Nothing
+ * here may hide content until JavaScript runs.
  */
 export default function Home() {
   return (
     <main
       id="hero-main"
-      className="page-enter pb-16 md:pb-0" /* padding for mobile bottom nav */
+      className="pb-16 md:pb-0" /* padding for mobile bottom nav */
     >
       <Hero />
       <MarqueeTicker items={marqueeItems} speed={25} />

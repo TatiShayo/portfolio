@@ -151,6 +151,15 @@ export default function RootLayout({
         {/* WebSite node declared once at the root; pages and Articles
             reference it via @id instead of repeating the whole graph. */}
         <JsonLd data={webSiteJsonLd()} />
+        {/* Scroll-reveal blocks are server-rendered at opacity 0. Without
+            JavaScript nothing would ever reveal them. */}
+        <noscript>
+          <style
+            dangerouslySetInnerHTML={{
+              __html: '[style*="opacity:0"]{opacity:1!important;transform:none!important}',
+            }}
+          />
+        </noscript>
       </head>
       <body className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} ${caveat.variable} font-sans antialiased`}>
         {/* Skip-to-content for keyboard / screen-reader users. */}

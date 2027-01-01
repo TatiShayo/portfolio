@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, type CSSProperties } from 'react';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
 import { ArrowRight, Mail, FileDown, Eye, MapPin } from 'lucide-react';
 import { bio } from '@/lib/content';
@@ -10,41 +10,18 @@ import CvModal from '@/components/CvModal';
 import MagneticButton from '@/components/MagneticButton';
 import NairobiClock from '@/components/NairobiClock';
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.08,
-      delayChildren: 0.3, // matches the (reduced) loading screen duration
-    },
-  },
-};
+// Entrance animation is CSS (`.hero-rise` in globals.css): the server-rendered
+// hero is visible as soon as it paints, without waiting for JavaScript.
+const delay = (ms: number) => ({ '--rise-delay': `${ms}ms` }) as CSSProperties;
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 16 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.8, ease: [0.25, 0.4, 0.25, 1] as const },
-  },
-};
-
-// Character-by-character animation for the name
 const nameLines = ['Tati', 'Baraka', 'Shayo'];
 
-const charVariants = {
-  hidden: { opacity: 0, y: 40 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.6,
-      delay: 0.4 + i * 0.04, // stagger each character, snappier
-      ease: [0.25, 0.4, 0.25, 1] as const,
-    },
-  }),
-};
+const roles = [
+  'Web Designer & Engineer',
+  'Cybersecurity Specialist',
+  'AI & Agent Automation',
+  'Systems & Full-Stack Engineer',
+];
 
 // Time-of-day greeting (Nairobi time). Resolved after hydration to avoid
 // SSR/CSR mismatch — 'Karibu · Welcome' is the pre-hydration default.
@@ -66,8 +43,8 @@ export default function Hero() {
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [greeting, setGreeting] = useState({ sw: 'Karibu', en: 'Welcome' });
   const [cvOpen, setCvOpen] = useState(false);
+  const [typing, setTyping] = useState(false);
   const typedRef = useRef<HTMLSpanElement>(null);
-  const typedInstanceRef = useRef<Typed | null>(null);
   const portraitRef = useRef<HTMLDivElement>(null);
 
   // Mouse parallax for portrait
@@ -96,35 +73,38 @@ export default function Hero() {
   }, [prefersReducedMotion, mouseX, mouseY]);
 
   useEffect(() => {
-    if (!typedRef.current || prefersReducedMotion) return;
+    // Read the media query directly: the state above is still `false` on the
+    // first run. With reduced motion the static first role simply stays.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    typedInstanceRef.current = new Typed(typedRef.current, {
-      strings: [
-        'Web Designer & Engineer',
-        'Cybersecurity Specialist',
-        'AI & Agent Automation',
-        'Systems & Full-Stack Engineer',
-      ],
-      typeSpeed: 60,
-      backSpeed: 35,
-      backDelay: 2000,
-      loop: true,
-      cursorChar: '|',
-      showCursor: true,
-      startDelay: 1200, // wait for name reveal to finish
-    });
+    let typed: Typed | null = null;
+    const timer = setTimeout(() => {
+      if (!typedRef.current) return;
+      setTyping(true);
+      typed = new Typed(typedRef.current, {
+        // Start with the second role; the first is already on screen.
+        strings: [...roles.slice(1), roles[0]],
+        typeSpeed: 60,
+        backSpeed: 35,
+        backDelay: 2000,
+        loop: true,
+        cursorChar: '|',
+        showCursor: true,
+      });
+    }, 2000);
 
     return () => {
-      typedInstanceRef.current?.destroy();
+      clearTimeout(timer);
+      typed?.destroy();
     };
-  }, [prefersReducedMotion]);
+  }, []);
 
   const scrollTo = useCallback((id: string) => {
     const el = document.querySelector(id);
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   }, []);
 
-  // Build character index counter across all lines
+  // Character index across all lines, for the staggered reveal
   let charCounter = 0;
 
   return (
@@ -134,13 +114,9 @@ export default function Hero() {
       className="relative min-h-screen flex items-center px-4 md:px-8 py-24"
     >
       <div className="max-w-6xl mx-auto w-full relative z-10">
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-        >
+        <div>
           {/* Top rule + bilingual greeting + live clock */}
-          <motion.div variants={itemVariants}>
+          <div className="hero-rise" style={delay(0)}>
             <div className="editorial-rule-double" />
             <div className="flex flex-wrap items-center justify-between gap-3 pt-3 font-mono text-[10px] uppercase tracking-widest text-text-tertiary">
               <span>
@@ -148,7 +124,7 @@ export default function Hero() {
               </span>
               <NairobiClock />
             </div>
-          </motion.div>
+          </div>
 
           {/* Main hero grid: name left, portrait right */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center py-8 lg:py-12">
@@ -163,17 +139,13 @@ export default function Hero() {
                     {line.split('').map((char) => {
                       const idx = charCounter++;
                       return (
-                        <motion.span
+                        <span
                           key={`${lineIdx}-${idx}`}
-                          custom={idx}
-                          variants={charVariants}
-                          initial="hidden"
-                          animate="visible"
-                          className="inline-block"
-                          style={{ willChange: 'transform, opacity' }}
+                          className="hero-rise inline-block"
+                          style={delay(idx * 30)}
                         >
                           {char}
-                        </motion.span>
+                        </span>
                       );
                     })}
                   </span>
@@ -181,22 +153,21 @@ export default function Hero() {
               </h1>
 
               {/* Typed subtitle */}
-              <motion.div
-                variants={itemVariants}
-                className="flex flex-wrap items-center gap-2 font-mono text-sm md:text-base text-text-secondary border-l-2 border-border pl-4"
+              <div
+                style={delay(200)}
+                className="hero-rise flex flex-wrap items-center gap-2 font-mono text-sm md:text-base text-text-secondary border-l-2 border-border pl-4"
               >
                 <span className="text-text-tertiary">&gt;</span>
-                <span
-                  ref={typedRef}
-                  className="text-accent font-bold"
-                />
-              </motion.div>
+                {/* Server-rendered, so the line is never empty. */}
+                {!typing && <span className="text-accent font-bold">{roles[0]}</span>}
+                <span ref={typedRef} className="text-accent font-bold" />
+              </div>
             </div>
 
             {/* Right: Portrait with mouse parallax */}
-            <motion.div
-              variants={itemVariants}
-              className="lg:col-span-5 flex justify-center lg:justify-end"
+            <div
+              style={delay(0)}
+              className="hero-slide lg:col-span-5 flex justify-center lg:justify-end"
             >
               <div className="relative group" ref={portraitRef}>
                 {/* Offset shadow frame */}
@@ -230,11 +201,11 @@ export default function Hero() {
                   That&apos;s me! ↑
                 </span>
               </div>
-            </motion.div>
+            </div>
           </div>
 
           {/* Bio summary + info card row */}
-          <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4">
+          <div style={delay(250)} className="hero-rise grid grid-cols-1 md:grid-cols-2 gap-8 pt-4">
             {/* Bio Summary */}
             <div className="space-y-4">
               <p className="text-sm sm:text-base text-text-secondary leading-relaxed font-sans max-w-lg">
@@ -315,17 +286,17 @@ export default function Hero() {
                 </div>
               </div>
             </div>
-          </motion.div>
+          </div>
 
           {/* Bottom rule */}
-          <motion.div variants={itemVariants} className="pt-8">
+          <div style={delay(300)} className="hero-rise pt-8">
             <div className="editorial-rule" />
-          </motion.div>
+          </div>
 
           {/* Scroll indicator */}
-          <motion.div
-            variants={itemVariants}
-            className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.3em] text-text-tertiary pt-4"
+          <div
+            style={delay(350)}
+            className="hero-rise flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.3em] text-text-tertiary pt-4"
           >
             <div className="w-8 h-px bg-border" />
             <span>Scroll to explore</span>
@@ -335,8 +306,8 @@ export default function Hero() {
             >
               ↓
             </motion.span>
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       </div>
     </section>
 

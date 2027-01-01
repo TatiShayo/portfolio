@@ -89,14 +89,24 @@ html {
   accent-color: var(--color-accent); /* native checkboxes/radios/progress match brand */
 }
 
-/* Page entry — replaces the framer-motion opacity tween that used to sit on
-   the client bundle and stack on top of the loading screen. */
-@keyframes page-enter {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+/* Hero entrance. Pure CSS so the server-rendered hero shows on first paint;
+   skipped altogether when the visitor asks for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-rise {
+    animation: hero-rise 0.5s cubic-bezier(0.25, 0.4, 0.25, 1) var(--rise-delay, 0ms) both;
+  }
+  .hero-slide {
+    animation: hero-slide 0.5s cubic-bezier(0.25, 0.4, 0.25, 1) var(--rise-delay, 0ms) both;
+  }
 }
-.page-enter {
-  animation: page-enter 0.3s ease-out both;
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: none; }
+}
+/* Movement only: an element that starts transparent delays LCP. */
+@keyframes hero-slide {
+  from { transform: translateY(16px); }
+  to   { transform: none; }
 }
 
 /* Firefox-only scrollbar colors — guarded so Chromium keeps the
@@ -273,10 +283,6 @@ body::before {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-  /* The entry fade is a decoration — drop it entirely. */
-  .page-enter {
-    animation: none;
   }
 }
 
