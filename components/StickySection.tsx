@@ -26,8 +26,9 @@ export default function StickySection() {
       ? navLinks.find((l) => l.name !== 'Home' && l.href === `#${active}`)?.name
       : undefined;
 
+  // Decorative: repeats the section the visitor can already see.
   return (
-    <div className="fixed left-4 top-1/2 -translate-y-1/2 z-40 hidden xl:block">
+    <div aria-hidden="true" className="fixed left-4 top-1/2 -translate-y-1/2 z-40 hidden xl:block">
       <AnimatePresence mode="wait">
         {pastHero && currentSection && (
           <motion.div

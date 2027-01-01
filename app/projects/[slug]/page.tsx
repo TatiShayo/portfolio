@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -102,8 +103,14 @@ export default async function ProjectPage(props: { params: Params }) {
             )}
           </div>
 
-          <h1 className="[overflow-wrap:anywhere] text-4xl sm:text-5xl md:text-6xl font-black font-heading uppercase tracking-tighter leading-[0.95] text-text-primary mb-4">
-            {project.title}
+          <h1 className="[overflow-wrap:anywhere] text-[clamp(1.6rem,8vw,2.25rem)] sm:text-5xl md:text-6xl font-black font-heading uppercase tracking-tighter leading-[0.95] text-text-primary mb-4">
+            {/* Let a domain in the title break before its dot, not mid-word. */}
+            {project.title.split(/(?=\.)/).map((part, i) => (
+              <Fragment key={i}>
+                {i > 0 && <wbr />}
+                {part}
+              </Fragment>
+            ))}
           </h1>
 
           <p className="text-base sm:text-lg text-text-secondary font-sans leading-relaxed max-w-2xl">

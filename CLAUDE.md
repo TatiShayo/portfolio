@@ -63,6 +63,8 @@ applied. `--selection-fg` exists for the same reason — do not reintroduce
 - **Server-rendered content must be visible without JavaScript.** No splash
   screens, and no framer-motion `initial` opacity above the fold — use the
   `.hero-rise` CSS animation.
+- **No `app/loading.tsx`.** The pages are static; a root loading boundary makes
+  React ship the page inside a hidden `<div>` that only JavaScript reveals.
 - **Reveal animations use `once: true`.** `once: false` made sections fade back
   to `opacity: 0` on every scroll pass and re-ran 0.8s tweens each time.
 - Custom cursor only activates on `(pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference)`.
