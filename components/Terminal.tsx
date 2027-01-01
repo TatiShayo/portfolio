@@ -161,7 +161,7 @@ const FS: Record<string, string> = {
   'resume.txt':
     'Resume → /TATI BARAKA SHAYO CV.pdf\nUse the "cv" command to download it.',
   'contact.txt':
-    `Email:    ${bio.email}\nPhone:    ${bio.phone}\nLocation: ${bio.location}\nLinkedIn: linkedin.com/in/tatibaraka\nGitHub:   github.com/tatibaraka`,
+    `Email:    ${bio.email}\nPhone:    ${bio.phone}\nLocation: ${bio.location}\nLinkedIn: linkedin.com/in/tatibaraka\nGitHub:   github.com/TatiShayo`,
   'projects.txt':
     projects.map((p, i) => `${String(i + 1).padStart(2, '0')}. ${p.title} — ${p.tagline}`).join('\n'),
 };
@@ -624,7 +624,7 @@ export default function Terminal() {
         case 'social':
           push(
             'LinkedIn: https://linkedin.com/in/tatibaraka\n' +
-            'GitHub:   https://github.com/tatibaraka\n' +
+            'GitHub:   https://github.com/TatiShayo\n' +
             'WhatsApp: https://wa.me/254110018700',
             'output',
           );

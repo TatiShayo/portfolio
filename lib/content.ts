@@ -757,7 +757,7 @@ export const socialLinks = [
   },
   {
     name: 'GitHub',
-    url: 'https://github.com/tatibaraka',
+    url: 'https://github.com/TatiShayo',
     icon: 'Github',
   },
   {

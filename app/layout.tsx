@@ -133,7 +133,6 @@ const jsonLd = {
   sameAs: [
     'https://linkedin.com/in/tatibaraka',
     'https://github.com/TatiShayo',
-    'https://github.com/tatibaraka',
     'https://wa.me/254110018700',
   ],
 };

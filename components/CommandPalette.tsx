@@ -225,10 +225,10 @@ export default function CommandPalette() {
       {
         id: 'github',
         label: 'Open GitHub',
-        hint: 'github.com/tatibaraka',
+        hint: 'github.com/TatiShayo',
         icon: GithubIcon,
         group: 'Social',
-        perform: () => window.open('https://github.com/tatibaraka', '_blank', 'noopener,noreferrer'),
+        perform: () => window.open('https://github.com/TatiShayo', '_blank', 'noopener,noreferrer'),
       },
       {
         id: 'linkedin',

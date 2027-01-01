@@ -58,7 +58,7 @@ export function GET() {
       },
       profiles: [
         { network: 'LinkedIn', username: 'tatibaraka', url: 'https://linkedin.com/in/tatibaraka' },
-        { network: 'GitHub', username: 'tatibaraka', url: 'https://github.com/tatibaraka' },
+        { network: 'GitHub', username: 'TatiShayo', url: 'https://github.com/TatiShayo' },
         { network: 'WhatsApp', username: 'tatibaraka', url: 'https://wa.me/254110018700' },
       ],
     },

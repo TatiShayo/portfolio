@@ -83,7 +83,7 @@ export default function CvPage() {
               <a href={`tel:${bio.phoneE164}`} className="text-accent hover:underline">{bio.phone}</a>
             </div>
             <div className="text-text-tertiary text-xs">
-              linkedin.com/in/tatibaraka · github.com/tatibaraka
+              linkedin.com/in/tatibaraka · github.com/TatiShayo
             </div>
           </div>
         </header>
