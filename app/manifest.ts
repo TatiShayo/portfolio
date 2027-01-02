@@ -1,10 +1,11 @@
 import type { MetadataRoute } from 'next';
+import { SITE_DESCRIPTION } from '@/lib/metadata';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Tati Baraka Shayo — IT Professional & Researcher',
+    name: 'Tati Baraka Shayo — Web Design, Cybersecurity & AI Automation',
     short_name: 'Tati Shayo',
-    description: 'Portfolio of Tati Baraka Shayo — IT support, research, technical writing.',
+    description: SITE_DESCRIPTION,
     start_url: '/',
     scope: '/',
     display: 'standalone',
@@ -19,6 +20,9 @@ export default function manifest(): MetadataRoute.Manifest {
         type: 'image/svg+xml',
         purpose: 'any',
       },
+      // Installers and iOS need raster icons.
+      { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
     ],
   };
 }

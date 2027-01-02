@@ -2,6 +2,7 @@
 // Rendered via <JsonLd data={...} /> — see components/JsonLd.tsx.
 
 import { SITE_URL, SITE_HOST } from '@/lib/site';
+import { SITE_DESCRIPTION } from '@/lib/metadata';
 import type { Project } from '@/lib/content';
 
 const PERSON_REF = {
@@ -112,8 +113,7 @@ export function webSiteJsonLd() {
     '@id': `${SITE_URL}/#website`,
     url: SITE_URL,
     name: 'Tati Baraka Shayo',
-    description:
-      'Portfolio of Tati Baraka Shayo — IT support specialist, independent researcher, and aspiring IT Officer based in Nairobi, Kenya.',
+    description: SITE_DESCRIPTION,
     publisher: PUBLISHER_REF,
     inLanguage: 'en-KE',
   };

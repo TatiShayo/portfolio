@@ -54,7 +54,7 @@ export default function EasterEggs() {
       console.log(
         '%cIf you opened DevTools you probably ship code. So do I.\n' +
         'Hiring? — tatibaraka@gmail.com\n' +
-        'Source — https://github.com/tatibaraka',
+        'Source — https://github.com/TatiShayo',
         'color:#999;font-family:monospace;font-size:12px;line-height:1.6',
       );
     }

@@ -73,7 +73,6 @@ components/
   CommandPalette · KeyboardShortcuts · EasterEggs (Konami + console hello)
   Terminal (v2) · InteractiveShell
   CustomCursor (respects pointer/hover/reduced-motion)
-  LoadingScreen (450ms — skipped under reduced-motion)
   MarqueeTicker (pausable + reduced-motion aware)
   StatsCounter · NairobiClock · RadarChart (a11y data table inside)
   MagneticButton · TiltCard · SpotlightCard
@@ -147,7 +146,7 @@ Type `help` for the full menu. Highlights:
 
 ### Accessibility
 - Skip-to-content link.
-- `prefers-reduced-motion` respected by LoadingScreen, MarqueeTicker, StatsCounter, CustomCursor, confetti (Konami), and matrix rain.
+- `prefers-reduced-motion` respected by the hero entrance, MarqueeTicker, StatsCounter, CustomCursor, confetti (Konami), and matrix rain.
 - `pointer: fine` + `hover: hover` gating on CustomCursor — never breaks touch / a11y devices.
 - Hero heading has `aria-label`; per-character spans are `aria-hidden`.
 - RadarChart includes a screen-reader data table, plus focusable/keyboard-operable vertices with an `aria-live` readout.
@@ -180,7 +179,6 @@ Type `help` for the full menu. Highlights:
 ### Performance
 - Below-fold sections lazy-loaded via `next/dynamic`.
 - `app/page.tsx` is a **Server Component** — the page shell ships as markup instead of a client-side opacity tween.
-- LoadingScreen reduced to 250ms with a 200ms exit (~450ms before the hero was readable).
 - Home page: **193 kB First Load JS** (was ~210 kB+ before the shell moved to the server).
 - Below-fold `useInView` observers use `once: true`, ending repeated stagger re-runs and 0.8s tween restarts on every scroll pass.
 - `getProjectBySlug` wrapped in React `cache` — one scan per request instead of three.

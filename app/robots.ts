@@ -13,12 +13,16 @@ export default function robots(): MetadataRoute.Robots {
     'Applebot-Extended',
   ];
 
+  // resume.json is advertised in llms.txt and the footer, so it stays
+  // crawlable; the longer `allow` rule wins over `disallow: /api/`.
+  const allow = ['/', '/api/resume.json'];
+
   return {
     rules: [
-      { userAgent: '*', allow: '/', disallow: '/api/' },
+      { userAgent: '*', allow, disallow: '/api/' },
       ...aiAndSearchAgents.map((userAgent) => ({
         userAgent,
-        allow: '/',
+        allow,
         disallow: '/api/',
       })),
     ],

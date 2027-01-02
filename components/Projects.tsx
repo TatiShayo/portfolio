@@ -3,7 +3,7 @@
 import { useRef } from 'react';
 import Link from 'next/link';
 import { motion, useInView } from 'framer-motion';
-import { ArrowUpRight, ArrowRight } from 'lucide-react';
+import { ArrowUpRight, ArrowRight, ArrowLeft } from 'lucide-react';
 import { projects, projectCategories, getStatusMeta } from '@/lib/content';
 import SectionHeading from '@/components/SectionHeading';
 import TiltCard from '@/components/TiltCard';
@@ -29,6 +29,18 @@ const featuredProjects = projects.filter((p) => p.featured);
 export default function Projects() {
   const sectionRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(sectionRef, { once: true, margin: '-100px' });
+  const scrollerRef = useRef<HTMLDivElement>(null);
+
+  // A plain mouse wheel cannot scroll sideways, so offer buttons as well.
+  const scrollByCard = (direction: 1 | -1) => {
+    const scroller = scrollerRef.current;
+    const card = scroller?.querySelector<HTMLElement>('[data-project-card]');
+    if (!scroller || !card) return;
+    scroller.scrollBy({ left: direction * (card.offsetWidth + 24), behavior: 'smooth' });
+  };
+
+  const arrowButton =
+    'btn-press h-8 w-8 inline-flex items-center justify-center border border-border text-text-primary hover:bg-text-primary hover:text-bg-primary transition-colors';
 
   return (
     <>
@@ -45,19 +57,30 @@ export default function Projects() {
             <ArrowRight className="h-3 w-3" aria-hidden="true" />
             <span className="hidden sm:inline">· cards link to full case studies</span>
           </div>
-          <Link
-            href="/projects"
-            className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-text-primary hover:text-accent transition-colors font-bold"
-          >
-            View all projects
-            <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-          </Link>
+          <div className="flex items-center gap-4">
+            <div className="hidden md:flex items-center gap-2">
+              <button type="button" onClick={() => scrollByCard(-1)} aria-label="Scroll to previous project" className={arrowButton}>
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+              <button type="button" onClick={() => scrollByCard(1)} aria-label="Scroll to next project" className={arrowButton}>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
+            <Link
+              href="/projects"
+              className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-text-primary hover:text-accent transition-colors font-bold"
+            >
+              View all projects
+              <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
 
         {/* Horizontal scroll container. A scroll container with no keyboard
             affordance fails WCAG 2.1.1 — give it a focusable, labelled role so
             arrow keys work once it receives focus. */}
         <div
+          ref={scrollerRef}
           role="region"
           aria-label="Featured projects, horizontally scrollable"
           tabIndex={0}
@@ -67,6 +90,7 @@ export default function Projects() {
             {featuredProjects.map((project, index) => (
               <motion.div
                 key={project.slug}
+                data-project-card
                 custom={index}
                 variants={itemVariants}
                 initial="hidden"

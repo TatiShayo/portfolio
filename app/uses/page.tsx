@@ -5,20 +5,19 @@ import {
   Code, Terminal as TerminalIcon, Globe, Box, Wifi, Lock,
 } from 'lucide-react';
 import { SITE_URL } from '@/lib/site';
+import { pageMetadata } from '@/lib/metadata';
 import { breadcrumbJsonLd } from '@/lib/schema';
 import JsonLd from '@/components/JsonLd';
 
 export const metadata: Metadata = {
-  title: '/uses — gear, software, and daily-driver tools',
-  description:
-    'What I use day-to-day — hardware, software, services, and small habits that compound.',
-  alternates: { canonical: '/uses' },
-  openGraph: {
-    title: '/uses — Tati Baraka Shayo',
-    description: 'Hardware, software, and tools I rely on.',
-    url: `${SITE_URL}/uses`,
+  title: '/uses — gear and tools',
+  ...pageMetadata({
+    path: '/uses',
+    socialTitle: '/uses — Tati Baraka Shayo',
+    description:
+      'What I use day-to-day — hardware, software, services, and small habits that compound.',
     type: 'profile',
-  },
+  }),
 };
 
 const updated = '2026-05-27';
@@ -143,7 +142,7 @@ export default function UsesPage() {
             href="https://uses.tech"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-accent hover:text-accent-hover underline-offset-4 hover:underline"
+            className="text-accent hover:text-accent-hover underline underline-offset-4"
           >
             uses.tech
           </a>
@@ -190,7 +189,7 @@ export default function UsesPage() {
           {' '}
           <a
             href="mailto:tatibaraka@gmail.com?subject=/uses%20tip"
-            className="text-accent hover:text-accent-hover underline-offset-4 hover:underline"
+            className="text-accent hover:text-accent-hover underline underline-offset-4"
           >
             Let me know
           </a>.

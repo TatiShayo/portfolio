@@ -2,6 +2,30 @@ import { NextResponse } from 'next/server';
 import { bio, skills, experience, education, projects } from '@/lib/content';
 import { SITE_URL } from '@/lib/site';
 
+/** "May 2023" → "2023-05", "2021" → "2021"; anything else (Present) → undefined. */
+function toIsoDate(value: string): string | undefined {
+  const match = value.trim().match(/^(?:([A-Za-z]{3})[a-z]*\s+)?(\d{4})$/);
+  if (!match) return undefined;
+  const [, month, year] = match;
+  if (!month) return year;
+  const index = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+    .indexOf(month.toLowerCase());
+  return index < 0 ? year : `${year}-${String(index + 1).padStart(2, '0')}`;
+}
+
+/** JSON Resume wants ISO dates, and no `endDate` for anything still current. */
+function periodDates(period: string) {
+  const [start, end] = period.split(/[–-]/);
+  return {
+    startDate: toIsoDate(start),
+    // A single value such as "2023" started and ended then; it is not ongoing.
+    endDate: toIsoDate(end ?? start),
+  };
+}
+
+// Built once: everything here comes from static content.
+export const dynamic = 'force-static';
+
 /**
  * Serves Tati's CV as a JSON Resume document
  * (https://jsonresume.org/schema).
@@ -34,7 +58,7 @@ export function GET() {
       },
       profiles: [
         { network: 'LinkedIn', username: 'tatibaraka', url: 'https://linkedin.com/in/tatibaraka' },
-        { network: 'GitHub', username: 'tatibaraka', url: 'https://github.com/tatibaraka' },
+        { network: 'GitHub', username: 'TatiShayo', url: 'https://github.com/TatiShayo' },
         { network: 'WhatsApp', username: 'tatibaraka', url: 'https://wa.me/254110018700' },
       ],
     },
@@ -42,15 +66,13 @@ export function GET() {
       name: e.company,
       position: e.role,
       location: e.location,
-      startDate: e.period.split(/[–\-]/)[0]?.trim(),
-      endDate: e.period.split(/[–\-]/)[1]?.trim() || 'Present',
+      ...periodDates(e.period),
       highlights: e.highlights,
     })),
     education: education.map((e) => ({
       institution: e.institution,
       studyType: e.course,
-      startDate: e.period.split(/[–\-]/)[0]?.trim(),
-      endDate: e.period.split(/[–\-]/)[1]?.trim() || 'Present',
+      ...periodDates(e.period),
       note: e.details,
     })),
     certificates: [
@@ -81,7 +103,7 @@ export function GET() {
     meta: {
       canonical: `${SITE_URL}/api/resume.json`,
       version: '1.0.0',
-      lastModified: new Date().toISOString(),
+      lastModified: projects.map((p) => p.dateModified).sort().at(-1),
     },
   };
 

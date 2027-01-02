@@ -117,6 +117,28 @@ describe('POST /api/contact Route Handler', () => {
     expect(json.message).toContain('Message received');
   });
 
+  it('fails loudly in production when RESEND_API_KEY is not set', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    const request = new Request('http://localhost:3000/api/contact', {
+      method: 'POST',
+      body: JSON.stringify({
+        name: 'Valid User',
+        email: 'valid@example.com',
+        message: 'This must not be reported as delivered.',
+      }),
+      headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '10.0.0.9' },
+    });
+
+    const response = await POST(request);
+    expect(response.status).toBe(503);
+
+    const json = await response.json();
+    expect(json.error).toContain('email me directly');
+    vi.unstubAllEnvs();
+  });
+
   it('extracts IP from x-real-ip if x-forwarded-for is absent', async () => {
     const request = new Request('http://localhost:3000/api/contact', {
       method: 'POST',

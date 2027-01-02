@@ -52,7 +52,7 @@ export default function Testimonials() {
     <>
       <div className="max-w-6xl mx-auto editorial-rule" />
       <section id="testimonials" className="py-20 px-4" ref={ref}>
-        <SectionHeading title="Testimonials" />
+        <SectionHeading title="Testimonials" slug="testimonials-title" />
         <p className="max-w-4xl mx-auto -mt-4 mb-8 font-mono text-[10px] uppercase tracking-widest text-text-tertiary text-center">
           Paraphrased from client &amp; supervisor reviews · names available on request
         </p>

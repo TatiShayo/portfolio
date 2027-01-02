@@ -65,20 +65,24 @@ export default function RadarChart() {
   return (
     <div className="w-full flex flex-col items-center" role="figure" aria-labelledby="radar-caption">
       {/* Screen-reader-only data table — gives a11y tooling a real reading of the radar */}
-      <table className="sr-only">
-        <caption>Skill distribution radar — six dimensions, scored 0–100.</caption>
-        <thead>
-          <tr><th scope="col">Dimension</th><th scope="col">Score</th></tr>
-        </thead>
-        <tbody>
-          {radarData.map((d) => (
-            <tr key={d.axis}><th scope="row">{d.axis}</th><td>{d.value}%</td></tr>
-          ))}
-        </tbody>
-      </table>
+      {/* The wrapper is what gets hidden: a table ignores `width: 1px`, which
+          made the home page scroll sideways on phones. */}
+      <div className="sr-only">
+        <table>
+          <caption>Skill distribution radar — six dimensions, scored 0–100.</caption>
+          <thead>
+            <tr><th scope="col">Dimension</th><th scope="col">Score</th></tr>
+          </thead>
+          <tbody>
+            {radarData.map((d) => (
+              <tr key={d.axis}><th scope="row">{d.axis}</th><td>{d.value}%</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <div className="relative w-full max-w-[320px] sm:max-w-[360px] aspect-square brutalist-card p-4 bg-bg-card border-2 border-border flex items-center justify-center">
-        <svg viewBox="0 0 300 300" className="w-full h-full overflow-visible select-none" role="img" aria-label="Radar chart showing skill scores">
+        <svg viewBox="0 0 300 300" className="w-full h-full overflow-visible select-none" role="group" aria-label="Radar chart showing skill scores">
           {/* Concentric grid rings */}
           {gridRings.map((ringPoints, idx) => (
             <polygon
@@ -155,7 +159,7 @@ export default function RadarChart() {
                 key={d.axis}
                 role="button"
                 tabIndex={0}
-                aria-label={d.fullLabel}
+                aria-label={`${d.axis}: ${d.fullLabel}`}
                 onMouseEnter={() => setHoveredIndex(i)}
                 onMouseLeave={() => setHoveredIndex(null)}
                 onFocus={() => setHoveredIndex(i)}
@@ -242,7 +246,7 @@ export default function RadarChart() {
               {radarData[hoveredIndex].fullLabel}
             </motion.div>
           ) : (
-            <div className="text-center select-none font-mono text-[7px] text-text-tertiary/40 uppercase tracking-[0.2em]">
+            <div className="text-center select-none font-mono text-[7px] text-text-tertiary uppercase tracking-[0.2em]">
               Focus or hover points<br />to explore
             </div>
           )}

@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -6,7 +7,7 @@ import {
   Target, Workflow, TrendingUp, BookOpen, MapPin, User, Layers,
 } from 'lucide-react';
 import { getProjectBySlug, getProjectSlugs, getRelatedProjects, projectCategories, getStatusMeta } from '@/lib/content';
-import { SITE_URL } from '@/lib/site';
+import { pageMetadata } from '@/lib/metadata';
 import { breadcrumbJsonLd, projectArticleJsonLd, webPageJsonLd } from '@/lib/schema';
 import JsonLd from '@/components/JsonLd';
 import ProjectArt from '@/components/ProjectArt';
@@ -29,15 +30,17 @@ export async function generateMetadata(props: { params: Params }): Promise<Metad
   // Call notFound() here as well, so the metadata request 404s instead of
   // serving a crawlable "Project not found" title.
   if (!project) notFound();
-  const url = `${SITE_URL}/projects/${slug}`;
-  return {
-    title: project.title,
+  const socialTitle = `${project.title} — Tati Baraka Shayo`;
+  const base = pageMetadata({
+    path: `/projects/${slug}`,
+    socialTitle,
     description: project.tagline,
-    alternates: { canonical: `/projects/${slug}` },
+  });
+  return {
+    ...base,
+    title: project.title,
     openGraph: {
-      title: `${project.title} — Tati Baraka Shayo`,
-      description: project.tagline,
-      url,
+      ...base.openGraph,
       type: 'article',
       publishedTime: project.datePublished,
       modifiedTime: project.dateModified,
@@ -100,8 +103,14 @@ export default async function ProjectPage(props: { params: Params }) {
             )}
           </div>
 
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-black font-heading uppercase tracking-tighter leading-[0.95] text-text-primary mb-4">
-            {project.title}
+          <h1 className="[overflow-wrap:anywhere] text-[clamp(1.6rem,8vw,2.25rem)] sm:text-5xl md:text-6xl font-black font-heading uppercase tracking-tighter leading-[0.95] text-text-primary mb-4">
+            {/* Let a domain in the title break before its dot, not mid-word. */}
+            {project.title.split(/(?=\.)/).map((part, i) => (
+              <Fragment key={i}>
+                {i > 0 && <wbr />}
+                {part}
+              </Fragment>
+            ))}
           </h1>
 
           <p className="text-base sm:text-lg text-text-secondary font-sans leading-relaxed max-w-2xl">
@@ -202,13 +211,13 @@ export default async function ProjectPage(props: { params: Params }) {
             </h2>
           </div>
 
-          {/* The rail is a 2px border at the container's left edge, so its
-              centre is at 1px. A node at -left-[27px] with a 14px width
-              centres at 7px — 6px off the line. Compute from the node width. */}
+          {/* The node is positioned from the <li>, which starts 26px in (2px
+              border + pl-6). Rail centre (1px) minus half the node (7px) minus
+              that inset = -32px. */}
           <ol className="relative pl-6 border-l-2 border-border space-y-6">
             {project.approach.map((step, i) => (
               <li key={step.label} className="relative">
-                <div className="absolute -left-[6px] top-1 h-3.5 w-3.5 bg-bg-primary border-2 border-text-primary flex items-center justify-center">
+                <div className="absolute -left-[32px] top-1 h-3.5 w-3.5 bg-bg-primary border-2 border-text-primary flex items-center justify-center">
                   <span className="font-mono text-[7px] font-bold text-text-primary">{i + 1}</span>
                 </div>
                 <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-text-primary mb-1.5">

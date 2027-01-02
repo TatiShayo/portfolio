@@ -6,6 +6,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { Terminal as TerminalIcon, Shield, Square } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { bio, skills, experience, projects, education } from '@/lib/content';
+import { TERMINAL_RUN_EVENT, takeTerminalCommand } from '@/lib/terminal-bus';
 
 interface LogLine {
   id: number;
@@ -160,7 +161,7 @@ const FS: Record<string, string> = {
   'resume.txt':
     'Resume → /TATI BARAKA SHAYO CV.pdf\nUse the "cv" command to download it.',
   'contact.txt':
-    `Email:    ${bio.email}\nPhone:    ${bio.phone}\nLocation: ${bio.location}\nLinkedIn: linkedin.com/in/tatibaraka\nGitHub:   github.com/tatibaraka`,
+    `Email:    ${bio.email}\nPhone:    ${bio.phone}\nLocation: ${bio.location}\nLinkedIn: linkedin.com/in/tatibaraka\nGitHub:   github.com/TatiShayo`,
   'projects.txt':
     projects.map((p, i) => `${String(i + 1).padStart(2, '0')}. ${p.title} — ${p.tagline}`).join('\n'),
 };
@@ -623,7 +624,7 @@ export default function Terminal() {
         case 'social':
           push(
             'LinkedIn: https://linkedin.com/in/tatibaraka\n' +
-            'GitHub:   https://github.com/tatibaraka\n' +
+            'GitHub:   https://github.com/TatiShayo\n' +
             'WhatsApp: https://wa.me/254110018700',
             'output',
           );
@@ -832,7 +833,10 @@ export default function Terminal() {
   // ── Submit handler ────────────────────────────────────────────────────
   const handleCommandSubmit = (e: FormEvent) => {
     e.preventDefault();
-    const raw = inputVal.trim();
+    execute(inputVal.trim());
+  };
+
+  const execute = (raw: string) => {
     if (!raw) return;
 
     // Pipes: run the first command, then filter its output through
@@ -901,6 +905,21 @@ export default function Terminal() {
     setHistoryIdx(-1);
     setInputVal('');
   };
+
+  // Commands requested from elsewhere on the site (command palette). The ref
+  // keeps the listener calling the latest `execute` without re-subscribing.
+  const executeRef = useRef(execute);
+  executeRef.current = execute;
+  useEffect(() => {
+    if (!booted) return;
+    const runRequested = () => {
+      const command = takeTerminalCommand();
+      if (command) executeRef.current(command);
+    };
+    runRequested();
+    window.addEventListener(TERMINAL_RUN_EVENT, runRequested);
+    return () => window.removeEventListener(TERMINAL_RUN_EVENT, runRequested);
+  }, [booted]);
 
   // Persist input history whenever it changes — single write site.
   useEffect(() => {

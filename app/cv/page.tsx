@@ -2,15 +2,21 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, Download, FileJson } from 'lucide-react';
 import { bio, skills, experience, education } from '@/lib/content';
+import { SITE_HOST } from '@/lib/site';
+import { pageMetadata } from '@/lib/metadata';
 import { breadcrumbJsonLd, cvProfileJsonLd } from '@/lib/schema';
 import JsonLd from '@/components/JsonLd';
 import PrintButton from '@/components/PrintButton';
 
 export const metadata: Metadata = {
   title: 'CV — text-only, ATS-friendly',
-  description:
-    'A plain-text version of Tati Baraka Shayo\'s CV that ATS scanners and crawlers parse cleanly.',
-  alternates: { canonical: '/cv' },
+  ...pageMetadata({
+    path: '/cv',
+    socialTitle: 'CV — Tati Baraka Shayo',
+    description:
+      'A plain-text version of Tati Baraka Shayo\'s CV that ATS scanners and crawlers parse cleanly.',
+    type: 'profile',
+  }),
 };
 
 const techSkills = skills.filter((s) => s.category === 'technical');
@@ -77,7 +83,7 @@ export default function CvPage() {
               <a href={`tel:${bio.phoneE164}`} className="text-accent hover:underline">{bio.phone}</a>
             </div>
             <div className="text-text-tertiary text-xs">
-              linkedin.com/in/tatibaraka · github.com/tatibaraka
+              linkedin.com/in/tatibaraka · github.com/TatiShayo
             </div>
           </div>
         </header>
@@ -143,7 +149,7 @@ export default function CvPage() {
 
         {/* Footer */}
         <footer className="mt-12 pt-4 border-t border-border text-center font-mono text-[10px] text-text-tertiary uppercase tracking-widest">
-          Current version of this CV — printed from tatibaraka.vercel.app/cv
+          Current version of this CV — printed from {SITE_HOST}/cv
         </footer>
 
         <div className="no-print mt-8 flex justify-end">

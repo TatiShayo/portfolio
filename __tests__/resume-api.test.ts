@@ -55,6 +55,17 @@ describe('GET /api/resume.json (JSON Resume Schema)', () => {
     expect(json.meta.lastModified).toBeTruthy();
   });
 
+  it('uses ISO dates and leaves endDate off current entries only', async () => {
+    const json = await GET().json();
+    const entries = [...json.work, ...json.education] as { startDate: string; endDate?: string }[];
+    for (const entry of entries) {
+      expect(entry.startDate).toMatch(/^\d{4}(-\d{2})?$/);
+      if (entry.endDate) expect(entry.endDate).toMatch(/^\d{4}(-\d{2})?$/);
+    }
+    const singleYear = json.education.find((e: { startDate: string }) => e.startDate === '2023');
+    expect(singleYear.endDate).toBe('2023');
+  });
+
   it('includes proper caching headers', () => {
     const response = GET();
     const cacheControl = response.headers.get('Cache-Control');

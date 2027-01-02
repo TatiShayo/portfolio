@@ -1,8 +1,12 @@
 'use client';
 
 import { useRef, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Home, User, Wrench, Folder, Briefcase, Mail } from 'lucide-react';
 import { navLinks } from '@/lib/content';
+import { useActiveSection } from '@/lib/use-active-section';
+import { scrollToSection } from '@/lib/scroll-to-section';
 
 const iconMap: Record<string, typeof Home> = {
   Home,
@@ -14,7 +18,6 @@ const iconMap: Record<string, typeof Home> = {
 };
 
 export default function MobileBottomNav() {
-  const [activeSection, setActiveSection] = useState('hero');
   const [isVisible, setIsVisible] = useState(true);
   // Track the previous scroll position in a ref: keeping it in state made the
   // effect re-subscribe (remove + re-add the listener) on every single scroll
@@ -32,31 +35,11 @@ export default function MobileBottomNav() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Track active section
-  useEffect(() => {
-    const sections: Element[] = navLinks
-      .map((link) => document.querySelector(link.href))
-      .filter((el): el is Element => el !== null);
+  const pathname = usePathname();
+  const activeSection = useActiveSection();
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const id = entry.target.getAttribute('id');
-            if (id) setActiveSection(id);
-          }
-        });
-      },
-      { rootMargin: '-30% 0px -30% 0px', threshold: 0 }
-    );
-
-    sections.forEach((s) => observer.observe(s));
-    return () => observer.disconnect();
-  }, []);
-
-  const handleClick = (href: string) => {
-    const el = document.querySelector(href);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  const handleClick = (e: React.MouseEvent, href: string) => {
+    if (scrollToSection(href, pathname)) e.preventDefault();
   };
 
   return (
@@ -77,10 +60,11 @@ export default function MobileBottomNav() {
           const Icon = iconMap[link.name] || Home;
 
           return (
-            <button
+            <Link
               key={link.name}
-              onClick={() => handleClick(link.href)}
-              aria-current={isActive ? 'page' : undefined}
+              href={`/${link.href}`}
+              onClick={(e) => handleClick(e, link.href)}
+              aria-current={isActive ? 'location' : undefined}
               className={`
                 flex flex-col items-center justify-center gap-0.5 flex-1 py-1
                 transition-colors duration-200
@@ -88,10 +72,10 @@ export default function MobileBottomNav() {
               `}
             >
               <Icon className="h-4 w-4" aria-hidden="true" />
-              <span className="text-[8px] font-mono uppercase tracking-wider">
+              <span className="text-[9px] font-mono uppercase tracking-tighter">
                 {link.name}
               </span>
-            </button>
+            </Link>
           );
         })}
       </div>

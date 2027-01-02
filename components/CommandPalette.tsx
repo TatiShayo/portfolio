@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search,
@@ -21,11 +21,13 @@ import {
   FileText,
   FileJson,
 } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { navLinks, bio } from '@/lib/content';
 import { iconMap as socialIconMap } from '@/lib/social-icons';
 import { PALETTE_EVENT, type PaletteDetail } from '@/lib/command-palette';
+import { scrollToSection } from '@/lib/scroll-to-section';
+import { requestTerminalCommand } from '@/lib/terminal-bus';
 
 const GithubIcon = socialIconMap.Github;
 const LinkedinIcon = socialIconMap.Linkedin;
@@ -38,11 +40,6 @@ type Action = {
   icon: React.ComponentType<{ className?: string }>;
   group: 'Navigate' | 'Pages' | 'Actions' | 'Social' | 'Theme';
   perform: () => void;
-};
-
-const scrollTo = (id: string) => {
-  const el = document.querySelector(id);
-  if (el) el.scrollIntoView({ behavior: 'smooth' });
 };
 
 const navIconMap: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -63,6 +60,14 @@ export default function CommandPalette() {
   const restoreFocusRef = useRef<HTMLElement | null>(null);
   const { resolvedTheme, setTheme } = useTheme();
   const router = useRouter();
+  const pathname = usePathname();
+
+  const goToSection = useCallback(
+    (hash: string) => {
+      if (!scrollToSection(hash, pathname)) router.push(`/${hash}`);
+    },
+    [pathname, router],
+  );
 
   // Cmd+K / Ctrl+K to open. Esc to close. Plus imperative requests from
   // `useCommandPalette()` callers (e.g. the Nav ⌘K button), which replace a
@@ -104,7 +109,7 @@ export default function CommandPalette() {
       return () => cancelAnimationFrame(raf);
     }
     document.body.style.overflow = '';
-    restoreFocusRef.current?.focus?.();
+    restoreFocusRef.current?.focus?.({ preventScroll: true });
     restoreFocusRef.current = null;
   }, [open]);
 
@@ -116,7 +121,7 @@ export default function CommandPalette() {
       shortcut: String(i + 1),
       icon: navIconMap[l.name] || Folder,
       group: 'Navigate',
-      perform: () => scrollTo(l.href),
+      perform: () => goToSection(l.href),
     }));
 
     nav.push({
@@ -125,7 +130,7 @@ export default function CommandPalette() {
       hint: '#shell',
       icon: TerminalIcon,
       group: 'Navigate',
-      perform: () => scrollTo('#shell'),
+      perform: () => goToSection('#shell'),
     });
 
     const pages: Action[] = [
@@ -210,17 +215,8 @@ export default function CommandPalette() {
         icon: Star,
         group: 'Actions',
         perform: () => {
-          scrollTo('#shell');
-          // Best-effort focus on the shell's input after scroll — target by the
-          // input's real id rather than a positional selector.
-          setTimeout(() => {
-            const input = document.querySelector<HTMLInputElement>('#terminal-input');
-            if (input) {
-              input.focus();
-              input.value = 'matrix';
-              input.dispatchEvent(new Event('input', { bubbles: true }));
-            }
-          }, 700);
+          requestTerminalCommand('matrix');
+          goToSection('#shell');
         },
       },
     ];
@@ -229,10 +225,10 @@ export default function CommandPalette() {
       {
         id: 'github',
         label: 'Open GitHub',
-        hint: 'github.com/tatibaraka',
+        hint: 'github.com/TatiShayo',
         icon: GithubIcon,
         group: 'Social',
-        perform: () => window.open('https://github.com/tatibaraka', '_blank', 'noopener,noreferrer'),
+        perform: () => window.open('https://github.com/TatiShayo', '_blank', 'noopener,noreferrer'),
       },
       {
         id: 'linkedin',
@@ -271,7 +267,7 @@ export default function CommandPalette() {
     );
 
     return [...nav, ...pages, ...actionsList, ...social, ...filteredTheme];
-  }, [router, setTheme, resolvedTheme]);
+  }, [router, setTheme, resolvedTheme, goToSection]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -297,9 +293,6 @@ export default function CommandPalette() {
     return groups;
   }, [filtered]);
 
-  // Reset active index when filter changes
-  useEffect(() => setActiveIdx(0), [query]);
-
   // Keep the active option scrolled into view as ↑↓ moves the highlight.
   useEffect(() => {
     const el = listRef.current?.querySelector<HTMLElement>('[data-active="true"]');
@@ -314,7 +307,11 @@ export default function CommandPalette() {
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'ArrowDown') {
+    if (e.key === 'Tab') {
+      // The input is the only tab stop in this modal (options are arrow-key
+      // driven), so Tab must not walk into the page behind it.
+      e.preventDefault();
+    } else if (e.key === 'ArrowDown') {
       e.preventDefault();
       setActiveIdx((i) => Math.min(i + 1, filtered.length - 1));
     } else if (e.key === 'ArrowUp') {
@@ -346,6 +343,7 @@ export default function CommandPalette() {
           aria-modal="true"
           role="dialog"
           aria-label="Command palette"
+          data-lenis-prevent
         >
           <div
             onClick={() => setOpen(false)}
@@ -365,13 +363,22 @@ export default function CommandPalette() {
               <input
                 ref={inputRef}
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  // Same update as the query: resetting in an effect left a
+                  // moment where Enter hit a hovered index that no longer exists.
+                  setActiveIdx(0);
+                }}
                 onKeyDown={handleKeyDown}
                 placeholder="Search commands, navigate, switch theme…"
                 className="flex-1 bg-transparent outline-none border-none text-sm text-text-primary placeholder:text-text-tertiary/60 font-sans"
                 autoComplete="off"
                 spellCheck={false}
                 aria-label="Command query"
+                role="combobox"
+                aria-expanded="true"
+                aria-controls="command-palette-list"
+                aria-activedescendant={filtered[activeIdx]?.id}
               />
               <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 border border-border text-[9px] font-mono uppercase text-text-tertiary">
                 Esc
@@ -382,9 +389,9 @@ export default function CommandPalette() {
                 option via aria-activedescendant rather than nothing. */}
             <div
               ref={listRef}
+              id="command-palette-list"
               role="listbox"
               aria-label="Commands"
-              aria-activedescendant={filtered[activeIdx]?.id}
               className="max-h-[60vh] overflow-y-auto py-2"
             >
               {filtered.length === 0 ? (
@@ -410,6 +417,7 @@ export default function CommandPalette() {
                             id={action.id}
                             data-active={isActive ? 'true' : 'false'}
                             role="option"
+                            tabIndex={-1}
                             aria-selected={isActive}
                             onClick={() => {
                               action.perform();
