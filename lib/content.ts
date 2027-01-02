@@ -79,8 +79,8 @@ export const bio = {
   phone: '+254 110 018 700',
   phoneE164: '+254110018700', // tel: link target — E.164 format
   cvUrl: '/TATI%20BARAKA%20SHAYO%20CV.pdf',
-  // Keep in sync with the real file in public/ (219,716 bytes ≈ 215 KB).
-  cvLabel: 'PDF · 215 KB',
+  // Keep in sync with the real file in public/ (202,127 bytes ≈ 197 KB).
+  cvLabel: 'PDF · 197 KB',
   summary: `Web designer, systems & full-stack software engineer, cybersecurity practitioner, and AI agent automation builder based in Nairobi. I design and ship fast, hardened web platforms and autonomous AI workflows across TypeScript/Next.js, Python, Rust, and Go.`,
   longBio: [
     "I'm a web designer, software engineer, cybersecurity practitioner, and AI agent automation specialist based in Nairobi, Kenya. My work spans luxury client websites, OWASP-hardened infrastructure, autonomous multi-agent AI pipelines in Python, and low-level systems in Rust and Go.",
