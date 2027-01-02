@@ -5,7 +5,6 @@ import { motion, useMotionValue, useSpring } from 'framer-motion';
 import { ArrowRight, Mail, FileDown, Eye, MapPin } from 'lucide-react';
 import { bio } from '@/lib/content';
 import Image from 'next/image';
-import Typed from 'typed.js';
 import CvModal from '@/components/CvModal';
 import MagneticButton from '@/components/MagneticButton';
 import NairobiClock from '@/components/NairobiClock';
@@ -43,8 +42,9 @@ export default function Hero() {
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [greeting, setGreeting] = useState({ sw: 'Karibu', en: 'Welcome' });
   const [cvOpen, setCvOpen] = useState(false);
-  const [typing, setTyping] = useState(false);
-  const typedRef = useRef<HTMLSpanElement>(null);
+  const [roleIdx, setRoleIdx] = useState(0);
+  const [charCount, setCharCount] = useState(roles[0].length);
+  const [phase, setPhase] = useState<'pause' | 'deleting' | 'typing'>('pause');
   const portraitRef = useRef<HTMLDivElement>(null);
 
   // Mouse parallax for portrait
@@ -73,31 +73,32 @@ export default function Hero() {
   }, [prefersReducedMotion, mouseX, mouseY]);
 
   useEffect(() => {
-    // Read the media query directly: the state above is still `false` on the
-    // first run. With reduced motion the static first role simply stays.
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (prefersReducedMotion) return;
+    const current = roles[roleIdx];
 
-    let typed: Typed | null = null;
-    const timer = setTimeout(() => {
-      if (!typedRef.current) return;
-      setTyping(true);
-      typed = new Typed(typedRef.current, {
-        // Start with the second role; the first is already on screen.
-        strings: [...roles.slice(1), roles[0]],
-        typeSpeed: 60,
-        backSpeed: 35,
-        backDelay: 2000,
-        loop: true,
-        cursorChar: '|',
-        showCursor: true,
-      });
-    }, 2000);
+    if (phase === 'pause') {
+      const t = setTimeout(() => setPhase('deleting'), 2200);
+      return () => clearTimeout(t);
+    }
 
-    return () => {
-      clearTimeout(timer);
-      typed?.destroy();
-    };
-  }, []);
+    if (phase === 'deleting') {
+      if (charCount > 0) {
+        const t = setTimeout(() => setCharCount((c) => c - 1), 32);
+        return () => clearTimeout(t);
+      }
+      const t = setTimeout(() => {
+        setRoleIdx((i) => (i + 1) % roles.length);
+        setPhase('typing');
+      }, 220);
+      return () => clearTimeout(t);
+    }
+
+    if (charCount < current.length) {
+      const t = setTimeout(() => setCharCount((c) => c + 1), 58);
+      return () => clearTimeout(t);
+    }
+    setPhase('pause');
+  }, [prefersReducedMotion, roleIdx, charCount, phase]);
 
   const scrollTo = useCallback((id: string) => {
     const el = document.querySelector(id);
@@ -155,12 +156,17 @@ export default function Hero() {
               {/* Typed subtitle */}
               <div
                 style={delay(200)}
-                className="hero-rise flex flex-wrap items-center gap-2 font-mono text-sm md:text-base text-text-secondary border-l-2 border-border pl-4"
+                className="hero-rise flex items-center gap-2 min-h-[1.5rem] font-mono text-sm md:text-base text-text-secondary border-l-2 border-border pl-4"
               >
-                <span className="text-text-tertiary">&gt;</span>
-                {/* Server-rendered, so the line is never empty. */}
-                {!typing && <span className="text-accent font-bold">{roles[0]}</span>}
-                <span ref={typedRef} className="text-accent font-bold" />
+                <span className="text-text-tertiary" aria-hidden="true">&gt;</span>
+                <span className="text-accent font-bold">
+                  {roles[roleIdx].slice(0, charCount)}
+                  {!prefersReducedMotion && (
+                    <span aria-hidden="true" className="inline-block ml-0.5 font-normal animate-pulse">
+                      |
+                    </span>
+                  )}
+                </span>
               </div>
             </div>
 
