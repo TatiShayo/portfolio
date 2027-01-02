@@ -32,6 +32,12 @@ describe('Validation & Sanitization Module', () => {
       expect(sanitizeText('<'.repeat(50) + 'a>'.repeat(50))).not.toContain('<');
     });
 
+    it('strips unclosed HTML tag prefixes without breaking prose comparisons', () => {
+      expect(sanitizeText('Hello <img src=x onerror=alert(1)')).toBe('Hello');
+      expect(sanitizeText('<script src=evil')).toBe('');
+      expect(sanitizeText('is a < b and c > d true?')).toBe('is a < b and c > d true?');
+    });
+
     it('strips control characters', () => {
       const input = 'Test\u0000\u0007\u001FString';
       const output = sanitizeText(input);
@@ -278,6 +284,14 @@ describe('Validation & Sanitization Module', () => {
 
       limiter.reset();
       expect(limiter.size()).toBe(0);
+    });
+
+    it('evicts oldest active keys when maxKeys is exceeded during a flood', () => {
+      const smallLimiter = new SlidingWindowRateLimiter(60_000, 3, 5);
+      for (let i = 0; i < 20; i++) {
+        smallLimiter.check(`198.51.100.${i}`);
+      }
+      expect(smallLimiter.size()).toBeLessThanOrEqual(5);
     });
   });
 });

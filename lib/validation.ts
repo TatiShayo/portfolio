@@ -28,6 +28,7 @@ export const LIMITS = {
 // Markup only: "<" directly followed by a tag name, "/", "!" or "?". The looser
 // /<[^>]*>/ also deleted ordinary prose such as "is a < b and c > d?".
 const TAG_REGEX = /<\/?[a-zA-Z][^<>]*>|<[!?][^<>]*>/g;
+const UNCLOSED_TAG_REGEX = /<\/?[a-zA-Z][a-zA-Z0-9-]*(?:\s+[^<>]*)?$/;
 
 // Control character regex (excluding standard newlines \n (0x0A) and carriage return \r (0x0D))
 const CTRL_CHAR_REGEX = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/g;
@@ -41,7 +42,9 @@ function stripTags(input: string): string {
   // Bounded, so deliberately nested input cannot turn this quadratic.
   for (let pass = 0; pass < 3; pass++) {
     const next = out.replace(TAG_REGEX, '');
-    if (next === out) return out;
+    if (next === out) {
+      return out.replace(UNCLOSED_TAG_REGEX, '');
+    }
     out = next;
   }
   return out.replace(/</g, '');
@@ -228,9 +231,14 @@ export class SlidingWindowRateLimiter {
       this.hits.set(key, timestamps);
     }
 
-    // Opportunistic pruning to avoid memory leaks
+    // Opportunistic pruning + FIFO eviction to cap memory under spoofed-IP floods
     if (this.hits.size > this.maxKeys) {
       this.prune(cutoff);
+      while (this.hits.size > this.maxKeys) {
+        const oldestKey = this.hits.keys().next().value;
+        if (oldestKey === undefined) break;
+        this.hits.delete(oldestKey);
+      }
     }
 
     const oldestTimestamp = timestamps[0] || now;

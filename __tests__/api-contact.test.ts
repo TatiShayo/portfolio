@@ -275,5 +275,98 @@ describe('POST /api/contact Route Handler', () => {
     const json = await response.json();
     expect(json.message).toContain('Message delivered');
   });
+
+  it('returns 415 Unsupported Media Type when Content-Type is not application/json', async () => {
+    const request = new Request('http://localhost:3000/api/contact', {
+      method: 'POST',
+      body: JSON.stringify({
+        name: 'Plain Text',
+        email: 'plain@example.com',
+        message: 'Attempting cross-site text/plain POST.',
+      }),
+      headers: {
+        'Content-Type': 'text/plain',
+        'x-real-ip': '203.0.113.10',
+      },
+    });
+
+    const response = await POST(request);
+    expect(response.status).toBe(415);
+  });
+
+  it('returns 413 Payload Too Large when request body exceeds 16 KB', async () => {
+    const oversized = JSON.stringify({
+      name: 'Oversized User',
+      email: 'big@example.com',
+      message: 'A'.repeat(20_000),
+    });
+
+    const request = new Request('http://localhost:3000/api/contact', {
+      method: 'POST',
+      body: oversized,
+      headers: {
+        'Content-Type': 'application/json',
+        'x-real-ip': '203.0.113.11',
+      },
+    });
+
+    const response = await POST(request);
+    expect(response.status).toBe(413);
+  });
+
+  it('prefers x-vercel-forwarded-for and x-real-ip over spoofed x-forwarded-for for rate limiting', async () => {
+    const makeReq = (spoofedXff: string) =>
+      new Request('http://localhost:3000/api/contact', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: 'Spoofer',
+          email: 'spoof@example.com',
+          message: 'Trying to bypass rate limit by rotating X-Forwarded-For.',
+        }),
+        headers: {
+          'Content-Type': 'application/json',
+          'x-vercel-forwarded-for': '198.51.100.77',
+          'x-forwarded-for': spoofedXff,
+        },
+      });
+
+    expect((await POST(makeReq('1.1.1.1'))).status).toBe(200);
+    expect((await POST(makeReq('2.2.2.2'))).status).toBe(200);
+    expect((await POST(makeReq('3.3.3.3'))).status).toBe(200);
+    // 4th request with different spoofed XFF must still be blocked under x-vercel-forwarded-for
+    expect((await POST(makeReq('4.4.4.4'))).status).toBe(429);
+  });
+
+  it('sanitizes and caps IP header before logging/emailing', async () => {
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const injectedIp = `198.51.100.88\r\nInjected: header\n${'x'.repeat(100)}`;
+
+    const fakeRequest = {
+      headers: {
+        get: (name: string) => {
+          const lower = name.toLowerCase();
+          if (lower === 'content-type') return 'application/json';
+          if (lower === 'x-real-ip') return injectedIp;
+          return null;
+        },
+      },
+      text: async () =>
+        JSON.stringify({
+          name: 'Header Test',
+          email: 'header@example.com',
+          message: 'Testing IP header sanitization and length cap.',
+        }),
+    } as unknown as Request;
+
+    const response = await POST(fakeRequest);
+    expect(response.status).toBe(200);
+
+    const loggedCall = logSpy.mock.calls.find((c) => c[0] === '[contact submission]');
+    expect(loggedCall).toBeDefined();
+    const loggedIp = (loggedCall?.[1] as { ip: string }).ip;
+    expect(loggedIp).not.toContain('\r');
+    expect(loggedIp).not.toContain('\n');
+    expect(loggedIp.length).toBeLessThanOrEqual(64);
+  });
 });
 

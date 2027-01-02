@@ -1,8 +1,9 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import React from 'react';
 import { socialLinks } from '@/lib/content';
 import { escapeHtmlEntities, sanitizeText } from '@/lib/validation';
 import JsonLd from '@/components/JsonLd';
+import nextConfig from '@/next.config';
 import { render } from '@testing-library/react';
 
 describe('Security & XSS Hardening Tests', () => {
@@ -88,6 +89,25 @@ describe('Security & XSS Hardening Tests', () => {
       expect(cleanSubject).not.toContain('\r');
       expect(cleanSubject).not.toContain('\n');
       expect(cleanSubject).not.toContain('\r\n');
+    });
+  });
+
+  describe('PDF Route CSP Hardening', () => {
+    it('enforces restrictive CSP directives on PDF routes in production', async () => {
+      vi.stubEnv('NODE_ENV', 'production');
+      try {
+        const headerRules = await nextConfig.headers?.();
+        const pdfRule = headerRules?.find((r) => r.source.includes('pdf'));
+        expect(pdfRule).toBeDefined();
+        const csp = pdfRule?.headers.find((h) => h.key === 'Content-Security-Policy')?.value || '';
+        expect(csp).toContain("default-src 'self'");
+        expect(csp).toContain("script-src 'none'");
+        expect(csp).toContain("base-uri 'none'");
+        expect(csp).toContain("form-action 'none'");
+        expect(csp).toContain("frame-ancestors 'self'");
+      } finally {
+        vi.unstubAllEnvs();
+      }
     });
   });
 });
