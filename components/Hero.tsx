@@ -267,7 +267,7 @@ export default function Hero() {
               <div className="space-y-3 font-mono text-xs">
                 <div className="flex justify-between py-1.5 border-b border-border/20">
                   <span className="text-text-tertiary uppercase tracking-wider">Education</span>
-                  <span className="font-bold text-text-primary">B.Sc. in IT — JKUAT</span>
+                  <span className="font-bold text-text-primary">BIT — KCAU · JKUAT</span>
                 </div>
                 <div className="flex justify-between py-1.5 border-b border-border/20">
                   <span className="text-text-tertiary uppercase tracking-wider">Cert</span>

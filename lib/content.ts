@@ -167,6 +167,11 @@ export const experience: Experience[] = [
 // ── Education ──
 export const education: Education[] = [
   {
+    institution: 'KCA University (KCAU)',
+    course: 'Bachelor of Science in Information Technology (BIT)',
+    period: '2023 – 2027',
+  },
+  {
     institution: 'Jomo Kenyatta University of Agriculture and Technology',
     course: "Bachelor of Science in Information Technology",
     period: '2021 – Present',

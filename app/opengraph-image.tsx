@@ -63,7 +63,7 @@ export default async function Image() {
           </span>
           <div style={{ display: 'flex', gap: 32, fontSize: 20, color: '#999', letterSpacing: 4, textTransform: 'uppercase' }}>
             <span>· CCNA I–III</span>
-            <span>· B.Sc. IT — JKUAT</span>
+            <span>· BIT — KCAU &amp; JKUAT</span>
             <span>· Available for work</span>
           </div>
         </div>

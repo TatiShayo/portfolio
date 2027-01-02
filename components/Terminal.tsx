@@ -456,7 +456,7 @@ export default function Terminal() {
       `Theme:     ${resolvedTheme}`,
       `Location:  Nairobi, KE (EAT, UTC+3)`,
       `Role:      ${bio.tagline}`,
-      `Education: B.Sc. IT (JKUAT)`,
+      `Education: BIT (KCAU) · B.Sc. IT (JKUAT)`,
       `Cert:      Cisco CCNA I-III`,
       `Active:    ${yearsActive}+ years`,
       `Status:    Open to work`,
@@ -582,7 +582,7 @@ export default function Terminal() {
               `Where:    ${bio.location}\n` +
               `Email:    ${bio.email}\n` +
               `Phone:    ${bio.phone}\n` +
-              `Edu:      B.Sc. IT (JKUAT, ongoing)\n` +
+              `Edu:      BIT (KCAU) · B.Sc. IT (JKUAT)\n` +
               `Cert:     Cisco CCNA I-III\n` +
               `Active:   since 2021`,
               'output',

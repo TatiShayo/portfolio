@@ -121,6 +121,11 @@ const jsonLd = {
   alumniOf: [
     {
       '@type': 'CollegeOrUniversity',
+      name: 'KCA University',
+      sameAs: 'https://www.kcau.ac.ke/',
+    },
+    {
+      '@type': 'CollegeOrUniversity',
       name: 'Jomo Kenyatta University of Agriculture and Technology',
       sameAs: 'https://www.jkuat.ac.ke/',
     },

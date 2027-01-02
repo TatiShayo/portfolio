@@ -62,7 +62,10 @@ describe('GET /api/resume.json (JSON Resume Schema)', () => {
       expect(entry.startDate).toMatch(/^\d{4}(-\d{2})?$/);
       if (entry.endDate) expect(entry.endDate).toMatch(/^\d{4}(-\d{2})?$/);
     }
-    const singleYear = json.education.find((e: { startDate: string }) => e.startDate === '2023');
+    const singleYear = json.education.find(
+      (e: { institution: string }) => e.institution === 'Cisco Networking Academy',
+    );
+    expect(singleYear.startDate).toBe('2023');
     expect(singleYear.endDate).toBe('2023');
   });
 

@@ -5,6 +5,7 @@
 ## Overview
 - **Name**: Tati Baraka Shayo (Tati Shayo)
 - **Location**: Kasarani, Nairobi, Kenya
+- **Education**: Bachelor of Science in Information Technology (BIT), KCA University (KCAU); B.Sc. & Diploma in Information Technology, JKUAT; Cisco Networking (I–III)
 - **Focus**: Luxury & high-conversion web design, production full-stack engineering (TypeScript/Next.js, Rust, Go, Python), cybersecurity & web hardening (OWASP, CSP, network defense, Cisco CCNA), and AI & autonomous agent automation.
 - **Website**: https://tatishayo.vercel.app
 - **Resume / CV**: https://tatishayo.vercel.app/cv (PDF: https://tatishayo.vercel.app/TATI%20BARAKA%20SHAYO%20CV.pdf)
