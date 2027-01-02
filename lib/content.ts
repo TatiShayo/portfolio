@@ -198,32 +198,36 @@ export const education: Education[] = [
 // ── Projects ──
 // Rich case-study data — each project has its own /projects/[slug] page.
 // Omit `link`/`github` when not yet public; the UI hides those buttons.
+const CURRENT_YEAR = new Date().getFullYear();
+const durationSince = (startYear: number) =>
+  CURRENT_YEAR > startYear ? `${startYear} – ${CURRENT_YEAR}` : String(startYear);
+
 export const projects: Project[] = [
   {
     slug: 'saxophone-kenya',
     title: 'Frederic Sax Ke (saxophonekenya.com)',
-    tagline: 'Luxury editorial web design, live Google Calendar booking engine, and OWASP-hardened static architecture for Nairobi\'s premier live saxophonist.',
+    tagline: 'Collaborative editorial web design, live Google Calendar booking engine, and OWASP-hardened static architecture built in partnership with Frederic Sax Ke.',
     description:
-      'Bespoke client website engineered in zero-framework HTML5/CSS3/ES Modules with real-time Google Calendar ICS sync, vanilla React Bits motion effects, strict CSP headers, and 106 automated CI checks.',
+      'Client website built in partnership with Frederic Sax Ke using zero-framework HTML5/CSS3/ES Modules, real-time Google Calendar ICS sync, vanilla motion effects, strict CSP headers, and 106 automated CI checks.',
     longDescription:
-      'Frederic Sax Ke needed a luxury booking website capable of converting high-society wedding and corporate gala enquiries across Kenya and East Africa without paying recurring CMS fees or sacrificing speed. I designed and engineered a custom Obsidian Black & Sandstone Camel editorial platform with a live serverless Google Calendar sync API, direct WhatsApp booking dispatch, strict OWASP security headers, and WCAG 2.2 AA accessibility.',
+      'Built in partnership with Frederic Sax Ke to support luxury wedding and corporate gala bookings across Kenya and East Africa without recurring CMS fees or slow mobile load times. Collaborating on creative direction, media curation, and booking flow, we shipped a custom Obsidian Black & Sandstone Camel editorial platform with a live serverless Google Calendar sync API, direct WhatsApp booking dispatch, strict OWASP security headers, and WCAG 2.2 AA accessibility.',
     category: 'web',
     tags: ['Web Design', 'Cybersecurity', 'SEO & AI', 'Live Client'],
     stack: ['HTML5', 'CSS3', 'ES Modules', 'Vercel Functions', 'Playwright', 'axe-core', 'Python CI'],
-    role: 'Web designer, security engineer & automation lead',
-    duration: '2026',
+    role: 'Web design, security & automation partner (collaboration)',
+    duration: durationSince(2026),
     status: 'live',
     featured: true,
     link: 'https://saxophonekenya.com',
     datePublished: '2026-12-30',
-    dateModified: '2026-12-31',
+    dateModified: '2027-01-02',
     problem:
       'High-end live performers often rely on Instagram DMs alone, losing corporate and destination wedding leads due to unclear availability, slow mobile media, and poor Google/AI search visibility.',
     approach: [
-      { label: 'Editorial design & motion', detail: 'Crafted a custom dark-luxury design system with portrait-optimized hero video, vanilla ports of React Bits effects (SpotlightCard, GlareHover, ShinyText, BlurText, Magnet), and full prefers-reduced-motion compliance.' },
-      { label: 'Live calendar sync', detail: 'Built a hardened Vercel Serverless Function (/api/calendar) that parses private Google Calendar ICS feeds with RRULE expansion and blocks already-booked dates across both the home calendar and rate-card booking modal.' },
-      { label: 'Cybersecurity & privacy', detail: 'Enforced strict CSP, HSTS, COOP/CORP, zero innerHTML sinks, zero inline scripts/styles, RFC 9116 security.txt, and consent-gated GA4 analytics.' },
-      { label: 'Automated quality gate', detail: 'Backed every deploy with 106 Python HTML/security tests, 6 Node calendar tests, and Playwright + axe-core WCAG 2.2 AA audits across 8 viewports.' },
+      { label: 'Editorial design & motion', detail: 'Co-designed a dark-luxury visual system with portrait-optimized hero video, vanilla motion effects (SpotlightCard, GlareHover, ShinyText, BlurText, Magnet), and full prefers-reduced-motion compliance.' },
+      { label: 'Live calendar sync', detail: 'Implemented a hardened Vercel Serverless Function (/api/calendar) that parses private Google Calendar ICS feeds with RRULE expansion and blocks already-booked dates across both the home calendar and rate-card booking modal.' },
+      { label: 'Cybersecurity & privacy', detail: 'Configured strict CSP, HSTS, COOP/CORP, zero innerHTML sinks, zero inline scripts/styles, RFC 9116 security.txt, and consent-gated GA4 analytics.' },
+      { label: 'Automated quality gate', detail: 'Added 106 Python HTML/security tests, 6 Node calendar tests, and Playwright + axe-core WCAG 2.2 AA audits across 8 viewports.' },
     ],
     outcomes: [
       { metric: '1.68s Mobile LCP', detail: 'Sub-2s Largest Contentful Paint and 0.004 CLS on 390px mobile with WebP/H.264 media.' },

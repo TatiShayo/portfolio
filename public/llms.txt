@@ -20,7 +20,7 @@
 ## Featured Live Client Work & Projects (13)
 
 ### Live Client & Flagship Engineering Projects
-1. **Frederic Sax Ke (saxophonekenya.com)** (`/projects/saxophone-kenya`): Luxury editorial web design, live Google Calendar-synced booking engine, vanilla React Bits motion effects, strict CSP/OWASP security headers, and 106-test CI pipeline for Nairobi's premier live saxophonist. [Status: Live · https://saxophonekenya.com]
+1. **Frederic Sax Ke (saxophonekenya.com)** (`/projects/saxophone-kenya`): Collaborative editorial web design, live Google Calendar-synced booking engine, vanilla motion effects, strict CSP/OWASP security headers, and 106-test CI pipeline built in partnership with Frederic Sax Ke. [Status: Live · https://saxophonekenya.com]
 2. **ChamaVault** (`/projects/chamavault`): Double-entry fintech platform for Kenyan investment groups (Chamas) built with Next.js, TypeScript, Rust ledger engine, Supabase, and PostgreSQL. [Status: Live]
 3. **AgentScope** (`/projects/agentscope`): Observability, trace inspection, and regression evaluation toolkit for multi-agent LLM workflows (TypeScript, Python, Next.js, SQLite, OpenTelemetry). [Status: In Progress]
 4. **VectorDB** (`/projects/vectordb`): Embedded high-performance vector database in Go with HNSW approximate nearest-neighbor search and WAL crash recovery. [Status: Completed]
