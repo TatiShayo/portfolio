@@ -7,28 +7,76 @@ import {
 } from '@/lib/validation';
 import { bio } from '@/lib/content';
 
-// In-memory sliding-window rate limiter: max 3 messages per 60 seconds per IP
+// In-memory sliding-window rate limiter: max 3 messages per 60 seconds per IP.
+// Note: in-memory state resets on serverless cold starts / across concurrent isolates.
 const rateLimiter = new SlidingWindowRateLimiter(60_000, 3, 2000);
 
-export async function POST(request: Request) {
-  // IP detection — Vercel-friendly
+const MAX_BODY_BYTES = 16_384;
+const MAX_IP_LENGTH = 64;
+
+function extractClientIp(request: Request): string {
+  const vercelForwarded = request.headers.get('x-vercel-forwarded-for');
+  const realIp = request.headers.get('x-real-ip');
   const forwarded = request.headers.get('x-forwarded-for');
-  const ip =
+
+  const raw =
+    vercelForwarded?.split(',')[0]?.trim() ||
+    realIp?.trim() ||
     forwarded?.split(',')[0]?.trim() ||
-    request.headers.get('x-real-ip') ||
     'unknown';
 
-  let body: unknown;
+  const sanitized = raw
+    .replace(/[\r\n\u2028\u2029\u0000-\u001F\u007F-\u009F]/g, '')
+    .trim()
+    .slice(0, MAX_IP_LENGTH);
+
+  return sanitized || 'unknown';
+}
+
+export async function POST(request: Request) {
+  const contentType = request.headers.get('content-type') || '';
+  if (!contentType.toLowerCase().includes('application/json')) {
+    return NextResponse.json(
+      { error: 'Content-Type must be application/json.' },
+      { status: 415 },
+    );
+  }
+
+  const contentLengthHeader = request.headers.get('content-length');
+  if (contentLengthHeader) {
+    const declaredLength = Number(contentLengthHeader);
+    if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) {
+      return NextResponse.json({ error: 'Request body too large.' }, { status: 413 });
+    }
+  }
+
+  const ip = extractClientIp(request);
+
+  let rawBody: string;
   try {
-    body = await request.json();
+    rawBody = await request.text();
   } catch {
     return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
   }
 
-  const validation = validateContactPayload(body);
+  if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
+    return NextResponse.json({ error: 'Request body too large.' }, { status: 413 });
+  }
+
+  let body: unknown;
+  try {
+    body = JSON.parse(rawBody);
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
+  }
 
   // Honeypot — bot triggered hidden field; return 200 OK silently to prevent bot adaptation
-  if (validation.isBot) {
+  if (
+    body &&
+    typeof body === 'object' &&
+    typeof (body as Record<string, unknown>).website === 'string' &&
+    ((body as Record<string, unknown>).website as string).trim().length > 0
+  ) {
     return NextResponse.json({ message: 'Received.' }, { status: 200 });
   }
 
@@ -46,6 +94,12 @@ export async function POST(request: Request) {
         },
       },
     );
+  }
+
+  const validation = validateContactPayload(body);
+
+  if (validation.isBot) {
+    return NextResponse.json({ message: 'Received.' }, { status: 200 });
   }
 
   if (!validation.isValid) {

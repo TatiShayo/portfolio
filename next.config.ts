@@ -56,7 +56,10 @@ const securityHeaders = [
  */
 const pdfHeaders = [
   { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
-  { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
+  {
+    key: 'Content-Security-Policy',
+    value: "default-src 'self'; script-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'",
+  },
 ];
 
 const nextConfig: NextConfig = {
